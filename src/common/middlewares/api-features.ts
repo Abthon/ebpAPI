@@ -195,7 +195,7 @@ export class APIFeatures {
     };
   }
 
-  async getOne(id: number) {
+  async getOne(id: string) {
     this.field();
     this.filter();
     return await this.query.where(`${this.tableName}.id = :id`, { id }).getOne();  

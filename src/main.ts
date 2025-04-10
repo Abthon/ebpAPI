@@ -12,6 +12,12 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 import * as glob from 'glob';
 import * as path from 'path';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { DynamicGuard } from './common/guard/dynamic.guard';
+import { LoggerService } from './logger/logger.service';
+import { BadRequestExceptionFilter } from './common/exception-filters/bad-request.exceptipon';
+import { HttpExceptionFilter } from './common/exception-filters/http.exception-filter';
+import { TypeOrmExceptionFilter } from './common/exception-filters/typeorm-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -29,10 +35,20 @@ async function bootstrap() {
   app.use('/static',expose('uploads'))
   app.use('/public',expose('public'))
 
+  // Interceptors
+  app.useGlobalInterceptors(new ResponseInterceptor());
 
   const reflector = app.get(Reflector); // Reflector is needed for guards that use metadata
   app.useGlobalInterceptors(new ClassSerializerInterceptor(reflector));
 
+    // Use global guards
+    app.useGlobalGuards(new DynamicGuard(reflector));
+
+  const logger = new LoggerService()
+  // Filters
+  app.useGlobalFilters(new BadRequestExceptionFilter(logger));
+  app.useGlobalFilters(new HttpExceptionFilter(logger));
+  app.useGlobalFilters(new TypeOrmExceptionFilter(logger));
 
   if (process.env.NODE_ENV !== "prod") {
 

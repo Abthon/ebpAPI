@@ -14,7 +14,6 @@ import { PhoneDto } from './dto/PhoneDto';
 import { SmsService } from 'src/sms/sms.service';
 import { AdminSignupDto } from './dto/AdminSignupDto';
 import { compare, hash } from 'bcryptjs';
-import { EmailDto } from './dto/EmailDto';
 import { AdminResetPwdDto } from './dto/AdminResetPwdDto';
 import { EmailService } from 'src/email/email.service';
 import { Admin } from 'src/common/entities/admin.entity';
@@ -258,7 +257,7 @@ export class AuthService {
     if(user !== null) return "An otp has been sent to your phone number, use it to verify your Phone Number" 
   }
  
- async signupAdmin(adminSignupDto:AdminSignupDto){
+  async signupAdmin(adminSignupDto:AdminSignupDto){
   
   const [OTP, OTPExpires] = this._generateOTP();
   
@@ -270,16 +269,30 @@ export class AuthService {
 
   const admin = await this.adminService.create(adminSignupDto);
   if(admin !== null) return "An otp has been sent to your email, use it to verify your email" 
-}
+  }
 
-  async login(type: UserTypes, user, firebaseToken: string) {
+  async loginUser(phoneNumber:string, otp:string, firebaseToken:string) {
 
     try{
+      const type: UserTypes = UserTypes.USER;
 
       const repo = await this.getRepo(type);
 
+      const inclusiveOf: (keyof User)[] = ['OTP', 'OTPExpires'];
+      const { selectColumns } = await getInclusiveColumns(repo, inclusiveOf);
+
+      const user = await repo.findOne({
+        where: { phoneNumber },
+        select: selectColumns,
+      });
+
+      if (!user) throw new NotFoundException('User not found');
+
+      this._verifyOTPExpiry(user.OTPExpires);
+
+      if (user.OTP !== otp) throw new UnauthorizedException("Invalid OTP, Try requesting another one");
+
       const [accessToken, refreshToken, expiresAccessToken, expiresRefreshToken] =
-      
       this._generateTokens({
         id: user.id,
         type,
@@ -287,12 +300,55 @@ export class AuthService {
       });
 
       user.refreshToken = refreshToken;
-      user.OTP = undefined;
+      user.OTP = null;
       user.firebaseToken = firebaseToken;
-      
+    
       await repo.save(user);
 
       return { user, accessToken, refreshToken };
+
+    } catch (error) {
+      this.logger.error(error);
+      throw error;
+    }
+  }
+
+  async loginAdmin(email: string, password: string , firebaseToken: string) {
+
+    try{
+
+      const type: UserTypes = UserTypes.ADMIN;
+      const repo = await this.getRepo(type);
+
+      const inclusiveOf: (keyof  Admin | keyof typeof Admin)[] = ['password'];
+      const { selectColumns } = await getInclusiveColumns(repo, inclusiveOf);
+
+      const admin = await repo.findOne({
+        where: { email },
+        select: selectColumns,
+      });
+  
+      if (!admin) throw new NotFoundException('Admin not found');
+  
+      const authenticated = await compare(password, admin['password']);
+      if (!authenticated) {
+        throw new UnauthorizedException();
+      }
+
+      const [accessToken, refreshToken, expiresAccessToken, expiresRefreshToken] =
+      
+      this._generateTokens({
+        id: admin.id,
+        type,
+        status: admin.status,
+      });
+
+      admin.refreshToken = refreshToken;
+      admin.firebaseToken = firebaseToken;
+      
+      await repo.save(admin);
+  
+      return { user:admin, accessToken, refreshToken };
 
     } catch (error) {
       this.logger.error(error);

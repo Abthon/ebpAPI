@@ -1,11 +1,11 @@
 
 import { ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-// import { BaseStatus, RepoSubTypes } from '../constants';
+import { UserTypes } from '../constants';
 
 // TODO: add this to the guards
 type IArgs = {
-  // roles?: RepoSubTypes[]
+  roles?: UserTypes[]
   // status?: BaseStatus[]
 }
 
@@ -22,7 +22,7 @@ export function createJwtAuthGuard(strategy: string) {
     async canActivate(context: ExecutionContext): Promise<boolean> {
        
       const isAuthenticated = await super.canActivate(context);
-        
+        console.log({isAuthenticated})
       if (!isAuthenticated)  return false;
 
       const user = context.switchToHttp().getRequest().user;

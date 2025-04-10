@@ -15,6 +15,7 @@ export function createJwtStrategy(strategyName: string, configKey: string): Type
     }
 
     async validate(payload: TokenPayload) {
+      console.log('JWT payload:', payload);
       return payload;
     }
   }

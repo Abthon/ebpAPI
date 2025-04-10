@@ -1,5 +1,5 @@
 export interface TokenPayload {
-    id: number
+    id: string
     status: BaseStatus,
     type: UserTypes
 }
@@ -19,4 +19,4 @@ export enum BaseStatus {
 export enum Gender {
     MALE = "male",
     FEMALE = "female"
-}
+} 

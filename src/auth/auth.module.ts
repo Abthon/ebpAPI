@@ -10,10 +10,10 @@ import * as jwtStrategies from 'src/common/strategy/jwt.strategy';
 import { PassportModule } from '@nestjs/passport';
 import { UserModule } from 'src/user/user.module';
 import { AdminModule } from 'src/admin/admin.module';
-import { PhoneStrategy } from 'src/common/strategy/phone.strategy';
+import { PhoneLoginStrategy, PhoneStrategy } from 'src/common/strategy/phone.strategy';
 import { SmsModule } from 'src/sms/sms.module';
 import { PhoneOtpStrategy } from 'src/common/strategy/phone.otp.strategy';
-import { EmailStrategy } from 'src/common/strategy/email.strategy';
+import { EmailPwdStrategy, EmailStrategy } from 'src/common/strategy/email.strategy';
 import { EmailModule } from 'src/email/email.module';
 
 
@@ -32,6 +32,8 @@ import { EmailModule } from 'src/email/email.module';
     AuthService,
     PhoneStrategy,
     EmailStrategy,
+    EmailPwdStrategy,
+    PhoneLoginStrategy,
     PhoneOtpStrategy,
     ...Object.values(jwtStrategies),
     ...Object.values(jwtRereshStrategies), 

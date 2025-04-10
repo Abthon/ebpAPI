@@ -19,6 +19,9 @@ import { AdminLoginDto } from './dto/AdminLoginDto';
 import { Admin } from 'src/common/entities/admin.entity';
 import { AdminResetPwdDto } from './dto/AdminResetPwdDto';
 import { EmailVerifyDto, PhoneVerifyDto } from './dto/VerifyOtpDto';
+import { EmailPwdAuthGuard } from 'src/common/guard/email.pwd.guard';
+import { PhoneLoginStrategy } from 'src/common/strategy/phone.strategy';
+import { PhoneLoginAuthGuard } from 'src/common/guard/phone.login.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -117,14 +120,29 @@ export class AuthController {
   }
 
   @HttpCode(200)
-  @UseGuards(PhoneAuthGuard)
+  @UseGuards(PhoneLoginAuthGuard)
   @Post('login/user')
   async userLogin(
     @CurrentUser() user: User,
-    @Body() {firebaseToken}: UserLoginDto
+    @Body() _: UserLoginDto
   ) {
     try {
-      return await this.authService.login(UserTypes.USER, user, firebaseToken);
+      return user;
+    } catch (error) {
+      this.logger.error(error);
+      throw error;
+    }
+  }
+
+  @HttpCode(200)
+  @UseGuards(EmailPwdAuthGuard)
+  @Post('login/admin')
+  async adminLogin(
+    @CurrentUser() admin: Admin,
+    @Body() _: AdminLoginDto
+  ) {
+    try {
+      return admin;
     } catch (error) {
       this.logger.error(error);
       throw error;

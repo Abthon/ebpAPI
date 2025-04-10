@@ -1,9 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
 // import { AdminService } from './admin.service';
 import { CreateAdminDto } from './dto/create-admin.dto';
 import { UpdateAdminDto } from './dto/update-admin.dto';
 import { AdminService } from './admin.service';
 import { ApiFindAllQueryParams, ApiFindOneQueryParams } from 'src/common/middlewares/api-features.dto';
+import { CurrentUser } from 'src/common/decorators/get-user-decorator';
+import { AdminJwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
+import { TokenPayload } from 'src/common/constants';
 
 @Controller('admin')
 export class AdminController {
@@ -12,26 +15,39 @@ export class AdminController {
   ) 
   {}
 
+  @Get('me')
+  @UseGuards(AdminJwtAuthGuard)
+  @ApiFindOneQueryParams()
+  async getMe(
+    @Query() queryParams,
+    @CurrentUser() admin: TokenPayload,
+  ) {
+    return await this.adminService.findOne(admin.id, queryParams);
+  }
 
-  @ApiFindAllQueryParams()
+  @ApiFindAllQueryParams([
+    new AdminJwtAuthGuard()
+  ])
   @Get()
   findAll() {
     return this.adminService.findAll();
   }
 
-  @ApiFindOneQueryParams()
+  @ApiFindOneQueryParams([
+    new AdminJwtAuthGuard()
+  ])
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.adminService.findOne(+id);
+    return this.adminService.findOne(id);
   }
 
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateAdminDto: UpdateAdminDto) {
-    return this.adminService.update(+id, updateAdminDto);
+    return this.adminService.update(id, updateAdminDto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.adminService.remove(+id);
+    return this.adminService.remove(id);
   }
 }

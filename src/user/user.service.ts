@@ -31,7 +31,7 @@ export class UserService {
     }
   }
 
-  async findOne(id: number, queryParams?: FindOneQueryParams<User>): Promise<User> {
+  async findOne(id: string, queryParams?: FindOneQueryParams<User>): Promise<User> {
     try {
       this.logger.log(`Finding user with ID: ${id}`);
       const user = await new APIFeatures(this.userRepo, queryParams).getOne(id);
@@ -64,11 +64,11 @@ export class UserService {
     return this.userRepo;
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
+  update(id: string, updateUserDto: UpdateUserDto) {
     return `This action updates a #${id} user`;
   }
 
-  remove(id: number) {
+  remove(id: string) {
     return `This action removes a #${id} user`;
   }
 }

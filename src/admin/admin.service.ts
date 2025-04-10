@@ -32,7 +32,7 @@ export class AdminService {
     }
   }
 
-  async findOne(id: number, queryParams?: FindOneQueryParams<Admin>): Promise<Admin> {
+  async findOne(id: string, queryParams?: FindOneQueryParams<Admin>): Promise<Admin> {
     try {
       this.logger.log(`Finding user with ID: ${id}`);
       const user = await new APIFeatures(this.adminRepo, queryParams).getOne(id);
@@ -61,12 +61,17 @@ export class AdminService {
     }
   }
 
-  update(id: number, updateAdminDto: UpdateAdminDto) {
+  update(id: string, updateAdminDto: UpdateAdminDto) {
     return `This action updates a #${id} admin`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} admin`;
+  async remove(id: string) {
+    try {
+      return await this.adminRepo.delete(id);
+    } catch (error) {
+      this.logger.error(`Error removing admin: ${error.message}`);
+      throw error;
+    }
   }
 
   getRepository(): Repository<Admin> {

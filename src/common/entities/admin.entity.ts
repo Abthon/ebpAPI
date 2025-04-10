@@ -1,5 +1,5 @@
 import { Column, Entity } from 'typeorm';
-import { CommonEntity } from './_common.entity';
+import { CommonEntity } from './common.entity';
 import 'reflect-metadata';
 import { ApiProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
