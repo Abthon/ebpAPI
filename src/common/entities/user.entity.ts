@@ -1,9 +1,44 @@
-import { Entity } from 'typeorm';
-import { CommonEntity } from './common.entity';
+import { Column, Entity } from 'typeorm';
+import { CommonEntity } from './_common.entity';
 import 'reflect-metadata';
 import { ApiProperty } from '@nestjs/swagger';
+import { Exclude } from 'class-transformer';
 
 @Entity()
 export class User extends CommonEntity {
+
+    @ApiProperty()
+    @Column()
+    name: string;
+
+    @ApiProperty()
+    @Column({ unique:true })
+    phoneNumber: string;
+
+    @Exclude()
+    @ApiProperty({ nullable: true })
+    @Column({nullable:true})
+    OTP: string
+
+    @Exclude()
+    @ApiProperty({ nullable: true })
+    @Column({ type: 'timestamp', nullable: true })
+    OTPExpires: Date
+
+    @ApiProperty({ default: false })
+    @Column({default: false })
+    isPhoneNumberAuthenticated: boolean;
+
+    @Exclude()
+    @ApiProperty({ nullable: true })
+    @Column({
+        nullable: true
+    })
+    firebaseToken: string;
+
+    @Exclude()
+    @ApiProperty({ nullable: true })
+    @Column({ nullable: true })
+    refreshToken: string;
 
 }

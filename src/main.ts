@@ -1,9 +1,10 @@
 (global as any).crypto = require('crypto');
 
+import {static as expose} from 'express'
 
 import { AppModule } from './app.module';
-import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { NestFactory, Reflector } from '@nestjs/core';
+import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 
 import { SwaggerDocs } from './docs/SwaggerDocs';
@@ -23,6 +24,14 @@ async function bootstrap() {
     forbidNonWhitelisted: true,
     transform:true
   }))
+
+  // serve images as static assets
+  app.use('/static',expose('uploads'))
+  app.use('/public',expose('public'))
+
+
+  const reflector = app.get(Reflector); // Reflector is needed for guards that use metadata
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(reflector));
 
 
   if (process.env.NODE_ENV !== "prod") {

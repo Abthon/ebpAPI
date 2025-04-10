@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= appName %> - Notification</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      background-color: #f9f9f9;
+      color: #333;
+      padding: 20px;
+    }
+    .email-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #000;
+    }
+    .header h1 {
+      color: #f1c40f;
+      border-bottom: 2px solid #f1c40f;
+      padding-bottom: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #f1c40f;
+      color: #000;
+    }
+    td {
+      background-color: #fff;
+      color: #000;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="email-container">
+    <div class="header">
+      <h1><%= appName %> - Email Notification</h1>
+    </div>
+
+    <p>Hello <%= name %>,</p>
+    <p><%= message %></p>
+
+    <p style="margin-top: 20px;">
+      We hope you have had a pleasant service. If you have any feedback or queries, feel free to contact us!
+    </p>
+
+    <div class="footer">
+      © <%= new Date().getFullYear() %> <%= appName %>. All rights reserved.
+    </div>
+  </div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './db/db.module';
@@ -6,6 +6,11 @@ import { LoggerModule } from './logger/logger.module';
 import { ConfigModule } from '@nestjs/config';
 import { LoggingInterceptor } from './common/interceptors/logger.interceptor';
 import { APP_INTERCEPTOR } from '@nestjs/core';
+import { AuthModule } from './auth/auth.module';
+import { UserModule } from './user/user.module';
+import { AdminModule } from './admin/admin.module';
+import { SmsModule } from './sms/sms.module';
+import { EmailModule } from './email/email.module';
 
 
 @Module({
@@ -18,7 +23,12 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
       ]
     }),
     DatabaseModule,    
-    LoggerModule.forRoot(),
+    LoggerModule.forRoot(), 
+    AuthModule,
+    UserModule,
+    AdminModule,
+    SmsModule,
+    EmailModule,
   ],
   controllers: [AppController],
   providers: [AppService,    {

@@ -45,6 +45,7 @@ down:
 rebuild: down
 	make validate-env
 	@echo "🔄 Rebuilding $(ENVIRONMENT) environment..."
+	@docker volume prune -f
 	$(MAKE) docker-compose-command CMD="build --no-cache"
 	make up
 

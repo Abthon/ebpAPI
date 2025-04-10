@@ -7,7 +7,10 @@ export class SeedService {
   private entityData: Record<string, ObjectLiteral[]> = {};
   private usedOneToOneRelations = new Map<string, Set<any>>();
 
-  private manualOrder = []
+  private manualOrder = [
+    ,"Admin"
+    ,"User"
+  ]
  
   constructor(private readonly dataSource: DataSource) {}
 
