@@ -16,7 +16,7 @@ export class AdminController {
   {}
 
   @Get('me')
-  @UseGuards(AdminJwtAuthGuard)
+  // @UseGuards(AdminJwtAuthGuard)
   @ApiFindOneQueryParams()
   async getMe(
     @Query() queryParams,

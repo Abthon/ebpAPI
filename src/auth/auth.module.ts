@@ -7,6 +7,7 @@ import { JwtModule } from '@nestjs/jwt';
 
 import * as jwtRereshStrategies from 'src/common/strategy/jwt-refresh.strategy';
 import * as jwtStrategies from 'src/common/strategy/jwt.strategy';
+import {AdminJwtStrategy, UserJwtStrategy} from 'src/common/strategy/jwt.strategy';
 import { PassportModule } from '@nestjs/passport';
 import { UserModule } from 'src/user/user.module';
 import { AdminModule } from 'src/admin/admin.module';
@@ -35,7 +36,8 @@ import { EmailModule } from 'src/email/email.module';
     EmailPwdStrategy,
     PhoneLoginStrategy,
     PhoneOtpStrategy,
-    ...Object.values(jwtStrategies),
+    AdminJwtStrategy, UserJwtStrategy,
+    // ...Object.values(jwtStrategies),
     ...Object.values(jwtRereshStrategies), 
   ],
   exports: [AuthService]
