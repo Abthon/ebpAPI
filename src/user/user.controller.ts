@@ -2,14 +2,20 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } f
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { ApiFindAllQueryParams, ApiFindOneQueryParams } from 'src/common/middlewares/api-features.dto';
+import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams } from 'src/common/middlewares/api-features.dto';
 import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 import { TokenPayload } from 'src/common/constants';
 import { AdminJwtAuthGuard, UserJwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
+import { ShopService } from 'src/shop/shop.service';
+import { AuthEnforcedQueryParams } from 'src/common/decorators/auth-enforced-query-decorator';
 
 @Controller('user')
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly shopService: ShopService
+  
+  ) {}
   
   @Get('me')
   @UseGuards(UserJwtAuthGuard)
@@ -19,6 +25,16 @@ export class UserController {
     @CurrentUser() user: TokenPayload,
   ) {
     return await this.userService.findOne(user.id, queryParams);
+  }
+
+  @ApiFindAllQueryParams()
+  @Get('me/shops')
+  @UseGuards(UserJwtAuthGuard)
+  async findMyShops(
+    @CurrentUser() _: TokenPayload,
+    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+  ) {
+    return this.shopService.findAll(queryParams);
   }
 
   @ApiFindOneQueryParams([

@@ -5,6 +5,9 @@ import { Shop } from '../common/entities/shop.entity';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { UpdateShopDto } from './dto/update-shop.dto';
 import { LoggerService } from '../logger/logger.service';
+import { FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
+import { APIFeatures } from 'src/common/middlewares/api-features';
+import { TokenPayload } from 'src/common/constants';
 
 @Injectable()
 export class ShopService {
@@ -14,11 +17,11 @@ export class ShopService {
     private readonly logger: LoggerService
   ) {}
 
-  async create(userId: string, createShopDto: CreateShopDto): Promise<Shop> {
+  async create(user: TokenPayload, createShopDto: CreateShopDto): Promise<Shop> {
     try {
       const shop = this.shopRepository.create({
         ...createShopDto,
-        userId
+        user
       });
       
       return await this.shopRepository.save(shop);
@@ -28,46 +31,31 @@ export class ShopService {
     }
   }
 
-  async findAll(userId?: string): Promise<Shop[]> {
+  async findAll(queryParams?: FindAllQueryParams) {
     try {
-      const query = this.shopRepository.createQueryBuilder('shop');
-      
-      if (userId) {
-        query.where('shop.userId = :userId', { userId });
-      }
-      
-      return await query.getMany();
+      return await new APIFeatures(this.shopRepository, queryParams).getMany();
     } catch (error) {
-      this.logger.error(`Failed to find shops: ${error.message}`, error.stack);
+      this.logger.error(`Failed to find shops: ${error.message}`);
       throw error;
     }
   }
 
-  async findOne(id: string, userId?: string): Promise<Shop> {
+  async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Shop> {
     try {
-      const query = this.shopRepository.createQueryBuilder('shop')
-        .where('shop.id = :id', { id });
-      
-      if (userId) {
-        query.andWhere('shop.userId = :userId', { userId });
-      }
-      
-      const shop = await query.getOne();
-      
+      const shop = await new APIFeatures(this.shopRepository, queryParams).getOne(id);
       if (!shop) {
-        throw new NotFoundException(`Shop with ID ${id} not found`);
+        throw new NotFoundException('Shop with ID ${id} not found');
       }
-      
       return shop;
     } catch (error) {
-      this.logger.error(`Failed to find shop: ${error.message}`, error.stack);
+      this.logger.error(`Failed to find shop: ${error.message}`);
       throw error;
     }
   }
 
-  async update(id: string, userId: string, updateShopDto: UpdateShopDto): Promise<Shop> {
+  async update(id: string, updateShopDto: UpdateShopDto): Promise<Shop> {
     try {
-      const shop = await this.findOne(id, userId);
+      const shop = await this.findOne(id);
       
       Object.assign(shop, updateShopDto);
       
@@ -78,9 +66,9 @@ export class ShopService {
     }
   }
 
-  async remove(id: string, userId: string): Promise<void> {
+  async remove(id: string): Promise<void> {
     try {
-      const shop = await this.findOne(id, userId);
+      const shop = await this.findOne(id);
       
       await this.shopRepository.remove(shop);
     } catch (error) {

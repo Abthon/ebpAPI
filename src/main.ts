@@ -19,6 +19,8 @@ import { BadRequestExceptionFilter } from './common/exception-filters/bad-reques
 import { HttpExceptionFilter } from './common/exception-filters/http.exception-filter';
 import { TypeOrmExceptionFilter } from './common/exception-filters/typeorm-exception.filter';
 
+import 'reflect-metadata';
+
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
@@ -41,8 +43,8 @@ async function bootstrap() {
   const reflector = app.get(Reflector); // Reflector is needed for guards that use metadata
   app.useGlobalInterceptors(new ClassSerializerInterceptor(reflector));
 
-    // Use global guards
-    app.useGlobalGuards(new DynamicGuard(reflector));
+  // Use global guards  
+  app.useGlobalGuards(new DynamicGuard(reflector));
 
   const logger = new LoggerService()
   // Filters

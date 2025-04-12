@@ -5,7 +5,6 @@ import { ExamplesObject, OpenAPIObject } from '@nestjs/swagger/dist/interfaces/o
 import { ApiOperation, ApiResponse, ApiBody, ApiParam, ApiConsumes, ApiBearerAuth } from '@nestjs/swagger';
 import { getMetadataStorage } from 'class-validator';
 import { SwaggerConfig } from 'src/common/decorators/swagger-docs.decorator';
-import { ProtectedEndpoint } from './swagger-docs.shortcuts';
 
 
 export class SwaggerDocs {

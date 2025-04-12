@@ -3,11 +3,14 @@ import { CommonEntity } from './common.entity';
 import 'reflect-metadata';
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from './user.entity';
+import { LocaitonColumnDecorator } from '../decorators/location.decorator';
+import { ShopStatus }from 'src/common/constants'
 
 @Entity()
 export class Shop extends CommonEntity {
+
   @ApiProperty()
-  @Column()
+  @Column({ unique: true })
   name: string;
 
   @ApiProperty({ nullable: true })
@@ -20,13 +23,49 @@ export class Shop extends CommonEntity {
 
   @ApiProperty({ nullable: true })
   @Column({ nullable: true })
+  banner: string;
+
+  @ApiProperty({ nullable: true })
+  @Column({ nullable: true })
   address: string;
+
+  @LocaitonColumnDecorator()
+  latitude: number;
+
+  @LocaitonColumnDecorator()
+  longitude: number;
+
+  @ApiProperty()
+  @Column({ nullable: true })
+  country: string;
 
   @ApiProperty()
   @Column()
-  userId: string;
+  phoneNumber: string;
+  
+  @ApiProperty()
+  @Column()
+  email: string;
 
-  @ManyToOne(() => User)
+  @Column()
+  city: string;
+
+  @ApiProperty({ type: () => User })
+  @ManyToOne(() => User, {cascade: true})
   @JoinColumn({ name: 'userId' })
   user: User;
+
+  @ApiProperty({ enum: ShopStatus, default: ShopStatus.PENDING })
+  @Column({
+    type: "enum",
+    enum: ShopStatus,
+    default: ShopStatus.PENDING,
+  })
+  status: ShopStatus;
+
+  @Column({
+    type: "boolean",
+    default: false,
+  })
+  isVerified: boolean;
 } 

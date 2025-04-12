@@ -9,7 +9,6 @@ import { LoggerModule } from '../logger/logger.module';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Shop]),
-    AuthModule,
     LoggerModule
   ],
   controllers: [ShopController],

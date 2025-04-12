@@ -20,3 +20,11 @@ export enum Gender {
     MALE = "male",
     FEMALE = "female"
 } 
+
+export enum ShopStatus {
+  APPROVED = "Approved",
+  PENDING = "Pending",
+  BLOCKED = "Blocked",
+  WAITING = "Waiting",
+}
+
