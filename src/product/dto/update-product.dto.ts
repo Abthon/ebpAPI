@@ -1,15 +1,119 @@
-import { ApiProperty, PartialType } from '@nestjs/swagger';
-import { IsEnum, IsOptional } from 'class-validator';
-import { CreateProductDto } from './create-product.dto';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsArray, IsEnum, IsOptional, IsNumber, IsString, IsUUID, Min } from 'class-validator';
+import { ProductType } from 'src/common/entities/product.entity';
+import { TagDto } from './create-tag.dto';
 import { ProductStatus } from 'src/common/entities/product.entity';
 
-export class UpdateProductDto extends PartialType(CreateProductDto) {
-  @ApiProperty({ 
-    description: 'Product status',
-    enum: ProductStatus,
-    required: false
-  })
-  @IsOptional()
-  @IsEnum(ProductStatus)
-  status?: ProductStatus;
+export class UpdateProductDto  {
+    @ApiProperty({
+      description: 'Product name',
+      example: 'iPhone 13 Pro'
+    })
+    @IsOptional()
+    @IsString()
+    name?: string;
+  
+    @ApiProperty({
+      description: 'Full product description',
+      example: 'The latest iPhone with advanced features, including a better camera and longer battery life.'
+    })
+    @IsOptional()
+    @IsString()
+    description?: string;
+  
+    @ApiProperty({
+      description: 'Short product description for listings',
+      example: 'Advanced iPhone with Pro camera system'
+    })
+    @IsOptional()
+    @IsString()
+    shortDescription?: string;
+  
+    @ApiProperty({
+      description: 'Minimum order quantity',
+      example: 1,
+      default: 1
+    })
+    @IsOptional()
+    @IsNumber()
+    @Min(1)
+    minimumOrder?: number;
+  
+    @ApiProperty({
+      description: 'Product price',
+      example: 999.99
+    })
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    price?: number;
+  
+    @ApiProperty({
+      description: 'Maximum price (for variable products)',
+      example: 1299.99,
+      required: false
+    })
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    maximumPrice?: number;
+  
+    @ApiProperty({
+      description: 'Discounted price',
+      example: 899.99,
+      required: false
+    })
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    discountPrice?: number;
+
+    @ApiProperty({
+      description: 'Category ID',
+      example: '123e4567-e89b-12d3-a456-426614174000',
+      required: false
+    })
+    @IsOptional()
+    @IsUUID()
+    category?: string;
+  
+    @ApiProperty({
+      description: 'Product type',
+      enum: ProductType,
+      example: ProductType.SIMPLE,
+      default: ProductType.SIMPLE
+    })
+    @IsOptional()
+    @IsEnum(ProductType)
+    type?: ProductType;
+
+    //TODO: HANDLE IMAGE UPDATE FIELDS SEPARATELY 
+    // @ApiProperty({
+    //   description: 'Product image URL',
+    //   example: 'https://example.com/images/iphone-13-pro.jpg',
+    //   required: false
+    // })
+    // @IsOptional()
+    // @IsString()
+    // image?: string;
+  
+    @ApiProperty({
+      description: 'Product stock quantity',
+      example: 100,
+      default: 0
+    })
+    @IsOptional()
+    @IsNumber()
+    @Min(0)
+    stock?: number;
+  
+    @ApiProperty({
+      description: 'Multiple tags',
+      example: [{name:'latest'},{name:'white'},{name:'warranty'}]
+    })
+    @IsOptional()
+    @IsArray()
+    tag?: TagDto[]
+
+    status?: ProductStatus
 } 
