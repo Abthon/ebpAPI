@@ -3,13 +3,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Shop } from '../common/entities/shop.entity';
 import { ShopController } from './shop.controller';
 import { ShopService } from './shop.service';
-import { AuthModule } from '../auth/auth.module';
 import { LoggerModule } from '../logger/logger.module';
+import { EmailModule } from 'src/email/email.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Shop]),
-    LoggerModule
+    LoggerModule,
+    EmailModule
   ],
   controllers: [ShopController],
   providers: [ShopService],

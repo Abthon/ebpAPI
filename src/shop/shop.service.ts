@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Shop } from '../common/entities/shop.entity';
@@ -19,11 +19,11 @@ export class ShopService {
 
   async create(user: TokenPayload, createShopDto: CreateShopDto): Promise<Shop> {
     try {
+
       const shop = this.shopRepository.create({
         ...createShopDto,
-        user
+        user:{id:user.id}
       });
-      
       return await this.shopRepository.save(shop);
     } catch (error) {
       this.logger.error(`Failed to create shop: ${error.message}`, error.stack);
@@ -44,7 +44,7 @@ export class ShopService {
     try {
       const shop = await new APIFeatures(this.shopRepository, queryParams).getOne(id);
       if (!shop) {
-        throw new NotFoundException('Shop with ID ${id} not found');
+        throw new NotFoundException(`Shop with ID ${id} not found`);
       }
       return shop;
     } catch (error) {
@@ -53,7 +53,7 @@ export class ShopService {
     }
   }
 
-  async update(id: string, updateShopDto: UpdateShopDto): Promise<Shop> {
+  async update(id: string, updateShopDto: Partial<Shop>): Promise<Shop> {
     try {
       const shop = await this.findOne(id);
       
