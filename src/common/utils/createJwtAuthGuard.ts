@@ -20,13 +20,11 @@ export function createJwtAuthGuard(strategy: string) {
       }
   
     async canActivate(context: ExecutionContext): Promise<boolean> {
-       
       const isAuthenticated = await super.canActivate(context);
-        console.log({isAuthenticated})
+        // console.log({isAuthenticated})
       if (!isAuthenticated)  return false;
 
-      const user = context.switchToHttp().getRequest().user;
-
+      // const user = context.switchToHttp().getRequest().user;
       // if (this.args?.roles && this.args?.roles.length > 0) {
       //   if (!this.args.roles.includes(user?.kind)) return false;
       // }
