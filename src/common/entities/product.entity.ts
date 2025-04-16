@@ -1,18 +1,14 @@
 import { 
   Entity,
   Column,
-  PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
-  OneToOne,
   JoinColumn,
-  OneToMany,
   ManyToOne,
 } from "typeorm";
 import { CommonEntity } from './common.entity';
 import { ApiProperty } from "@nestjs/swagger";
 import { Shop } from "./shop.entity";
 import { Category } from "./category.entity";
+import { MoneyColumnDecorator } from "../decorators/monetary-decorator";
 
 export enum ProductType {
   SIMPLE = "simple",
@@ -34,11 +30,15 @@ export class Product extends CommonEntity {
   name: string;
 
   @ApiProperty()
-  @Column()
+  @Column({
+    nullable:true
+  })
   description: string;
 
   @ApiProperty()
-  @Column()
+  @Column({
+    nullable:true
+  })
   shortDescription: string;
 
   @ApiProperty()
@@ -48,40 +48,18 @@ export class Product extends CommonEntity {
   minimumOrder: number;
 
   @ApiProperty()
-  @Column({
-    type: "decimal",
-    precision: 15,
-    scale: 2,
-  })
+  @MoneyColumnDecorator()
   price: number;
 
   @ApiProperty()
-  @Column({
-    type: "decimal",
-    precision: 15,
-    scale: 2,
-    default: 0,
-  })
+  @MoneyColumnDecorator()
   maximumPrice: number;
 
   @ApiProperty()
-  @Column({
-    type: "decimal",
-    precision: 15,
-    scale: 2,
-    nullable: true,
-  })
+  @MoneyColumnDecorator()
   discountPrice: number;
 
-  @ApiProperty()
-  @Column()
-  shopId: string;
 
-  @ApiProperty()
-  @Column({
-    nullable: true
-  })
-  categoryId: string;
 
   @ApiProperty()
   @Column({
@@ -98,7 +76,6 @@ export class Product extends CommonEntity {
     default: ProductStatus.PENDING,
   })
   status: ProductStatus;
-
   @ApiProperty()
   @Column({
     nullable: true
@@ -113,10 +90,10 @@ export class Product extends CommonEntity {
   stock: number;
 
   @ManyToOne(() => Shop, shop => shop.products)
-  @JoinColumn({ name: 'shopId' })
+  @JoinColumn({ name: 'shop' })
   shop: Shop;
   
   @ManyToOne(() => Category, category => category.products)
-  @JoinColumn({ name: 'categoryId' })
+  @JoinColumn({ name: 'category' })
   category: Category;
 } 
