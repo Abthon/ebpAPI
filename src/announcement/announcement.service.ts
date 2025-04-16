@@ -46,42 +46,6 @@ export class AnnouncementService {
     }
   }
 
-  async findByShop(shopId: string, queryParams?: FindAllQueryParams) {
-    try {
-      // Verify shop exists
-      await this.shopService.findOne(shopId);
-      
-      const customQueryParams = { 
-        ...queryParams, 
-        filters: { 
-          ...queryParams?.filters, 
-          shopId 
-        } 
-      };
-      
-      return await new APIFeatures(this.announcementRepository, customQueryParams).getMany();
-    } catch (error) {
-      this.logger.error(`Failed to find announcements for shop ${shopId}: ${error.message}`);
-      throw error;
-    }
-  }
-
-  async findGlobal(queryParams?: FindAllQueryParams) {
-    try {
-      const customQueryParams = { 
-        ...queryParams, 
-        filters: { 
-          ...queryParams?.filters, 
-          isGlobal: true 
-        } 
-      };
-      
-      return await new APIFeatures(this.announcementRepository, customQueryParams).getMany();
-    } catch (error) {
-      this.logger.error(`Failed to find global announcements: ${error.message}`);
-      throw error;
-    }
-  }
 
   async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Announcement> {
     try {

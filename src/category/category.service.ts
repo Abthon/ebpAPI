@@ -40,43 +40,6 @@ export class CategoryService {
     }
   }
 
-  async findRootCategories(queryParams?: FindAllQueryParams) {
-    try {
-      const customQueryParams = { 
-        ...queryParams, 
-        filters: { 
-          ...queryParams?.filters, 
-          parentCategoryId: null 
-        } 
-      };
-      
-      return await new APIFeatures(this.categoryRepository, customQueryParams).getMany();
-    } catch (error) {
-      this.logger.error(`Failed to find root categories: ${error.message}`);
-      throw error;
-    }
-  }
-
-  async findChildCategories(parentId: string, queryParams?: FindAllQueryParams) {
-    try {
-      // Verify parent category exists
-      await this.findOne(parentId);
-      
-      const customQueryParams = { 
-        ...queryParams, 
-        filters: { 
-          ...queryParams?.filters, 
-          parentCategoryId: parentId 
-        } 
-      };
-      
-      return await new APIFeatures(this.categoryRepository, customQueryParams).getMany();
-    } catch (error) {
-      this.logger.error(`Failed to find child categories for parent ${parentId}: ${error.message}`);
-      throw error;
-    }
-  }
-
   async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Category> {
     try {
       const category = await new APIFeatures(this.categoryRepository, queryParams).getOne(id);
@@ -85,7 +48,7 @@ export class CategoryService {
       }
       return category;
     } catch (error) {
-      this.logger.error(`Failed to find category: ${error.message}`);
+      this.logger.error(`Failed to find category with id ${id}: ${error.message}`);
       throw error;
     }
   }

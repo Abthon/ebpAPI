@@ -28,14 +28,6 @@ export class ProductController {
     return this.productService.findAll(queryParams);
   }
 
-  @ApiFindAllQueryParams()
-  @Get('shop/:shopId')
-  async findByShop(
-    @Param('shopId') shopId: string,
-    @Query() queryParams: FindAllQueryParams
-  ) {
-    return this.productService.findByShop(shopId, queryParams);
-  }
 
   @ApiFindOneQueryParams()
   @Get(':id')

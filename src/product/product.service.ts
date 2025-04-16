@@ -20,10 +20,11 @@ export class ProductService {
 
   async create(createProductDto: CreateProductDto): Promise<Product> {
     try {
-      // Verify shop exists
-      await this.shopService.findOne(createProductDto.shopId);
-      
-      const product = this.productRepository.create(createProductDto);
+      const product = this.productRepository.create({
+          ...createProductDto,
+          shop: { id: createProductDto?.shop }, 
+          category: { id: createProductDto?.category } 
+      });
       return await this.productRepository.save(product);
     } catch (error) {
       this.logger.error(`Failed to create product: ${error.message}`, error.stack);
@@ -40,15 +41,6 @@ export class ProductService {
     }
   }
 
-  async findByShop(shopId: string, queryParams?: FindAllQueryParams) {
-    try {
-      const customQueryParams = { ...queryParams, filters: { ...queryParams?.filters, shopId } };
-      return await new APIFeatures(this.productRepository, customQueryParams).getMany();
-    } catch (error) {
-      this.logger.error(`Failed to find products for shop ${shopId}: ${error.message}`);
-      throw error;
-    }
-  }
 
   async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Product> {
     try {
@@ -68,8 +60,8 @@ export class ProductService {
       const product = await this.findOne(id);
       
       // If shopId is provided, verify shop exists
-      if (updateProductDto.shopId) {
-        await this.shopService.findOne(updateProductDto.shopId);
+      if (updateProductDto.shop) {
+        await this.shopService.findOne(updateProductDto.shop);
       }
       
       Object.assign(product, updateProductDto);

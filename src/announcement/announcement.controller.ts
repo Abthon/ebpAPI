@@ -29,20 +29,6 @@ export class AnnouncementController {
     return this.announcementService.findAll(queryParams);
   }
 
-  @ApiFindAllQueryParams()
-  @Get('global')
-  async findGlobal(@Query() queryParams: FindAllQueryParams) {
-    return this.announcementService.findGlobal(queryParams);
-  }
-
-  @ApiFindAllQueryParams()
-  @Get('shop/:shopId')
-  async findByShop(
-    @Param('shopId') shopId: string,
-    @Query() queryParams: FindAllQueryParams
-  ) {
-    return this.announcementService.findByShop(shopId, queryParams);
-  }
 
   @ApiFindOneQueryParams()
   @Get(':id')
