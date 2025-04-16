@@ -26,7 +26,6 @@ export class SmsService {
     this.logger.log(`Sending OTP SMS to ${phoneNumber}`);
     if (!this.URL) {
       this.logger.error('SMS is not configured');
-      throw new NotFoundException('Error sending SMS');
     }
 
     try {
@@ -41,7 +40,6 @@ export class SmsService {
       return response.data;
     } catch (error) {
       this.logger.error(`Failed to send SMS: ${error.message}`);
-      throw new Error('Failed to send SMS');
     }
   }
 }

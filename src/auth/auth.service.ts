@@ -153,7 +153,7 @@ export class AuthService {
 
     await repo.save(user);
     
-    await this.smsService.sendOTP(user.phoneNumber, OTP);
+    this.smsService.sendOTP(user.phoneNumber, OTP);
 
   } 
 
@@ -168,8 +168,7 @@ export class AuthService {
 
     await repo.save(admin);
     const { email, name } = admin
-    await this.emailService.sendOtpEmail({ email, name, otp:OTP });
-    
+    this.emailService.sendOtpEmail({ email, name, otp:OTP });
   }
 
   async verifyByPhoneNumber(phoneNumber: string, otp: string, type: UserTypes) {  
@@ -371,7 +370,7 @@ export class AuthService {
       await repo.save(user);
       console.log({user})
   
-      await this.emailService.sendOtpEmail({email, name:user.name , otp:OTP});
+      this.emailService.sendOtpEmail({email, name:user.name , otp:OTP});
   
       return "An OTP has been sent to your Email, use it to reset your password.";
   
