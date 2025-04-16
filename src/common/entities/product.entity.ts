@@ -3,12 +3,14 @@ import {
   Column,
   JoinColumn,
   ManyToOne,
+  OneToMany,
 } from "typeorm";
 import { CommonEntity } from './common.entity';
 import { ApiProperty } from "@nestjs/swagger";
 import { Shop } from "./shop.entity";
 import { Category } from "./category.entity";
 import { MoneyColumnDecorator } from "../decorators/monetary-decorator";
+import { Tag } from "./tag.entity";
 
 export enum ProductType {
   SIMPLE = "simple",
@@ -96,4 +98,8 @@ export class Product extends CommonEntity {
   @ManyToOne(() => Category, category => category.products)
   @JoinColumn({ name: 'category' })
   category: Category;
+
+  @OneToMany(() => Tag, tag => tag.product, { cascade: true })
+  @JoinColumn({})
+  tag: Tag[];
 } 

@@ -2,20 +2,20 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } f
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { UserJwtAuthGuard, AdminJwtAuthGuard } from '../common/guard/jwt-auth.guard';
-import { CurrentUser } from '../common/decorators/get-user-decorator';
-import { TokenPayload } from '../common/constants';
-import { Product } from '../common/entities/product.entity';
 import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
+import { StatusProductDto } from './dto/status-product.dto';
+import { TagDto } from './dto/create-tag.dto';
+import { ShopOwnerCheckOptions } from 'src/common/decorators/shop-owner-check-options.decorator';
+import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
 
-@ApiTags('products')
 @Controller('products')
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
   @Post()
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @ShopOwnerCheckOptions({source:'body', field:CreateProductDto.SHOP_FIELD})
   async create(
     @Body() createProductDto: CreateProductDto
   ) {
@@ -28,7 +28,6 @@ export class ProductController {
     return this.productService.findAll(queryParams);
   }
 
-
   @ApiFindOneQueryParams()
   @Get(':id')
   async findOne(
@@ -39,7 +38,14 @@ export class ProductController {
   }
 
   @Patch(':id')
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @ShopOwnerCheckOptions({
+    lookupFrom: {
+      entity: 'product',
+      idParam: 'id',
+      pathToUserId: 'shop.user',
+    },
+  })  
   async update(
     @Param('id') id: string,
     @Body() updateProductDto: UpdateProductDto
@@ -51,13 +57,37 @@ export class ProductController {
   @UseGuards(AdminJwtAuthGuard)
   async updateStatus(
     @Param('id') id: string,
-    @Body() updateProductDto: UpdateProductDto
+    @Body() statusProductDto: StatusProductDto
   ) {
-    return this.productService.update(id, updateProductDto);
+    return this.productService.update(id, statusProductDto);
+  }
+
+  @Patch(':id/tag')
+  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @ShopOwnerCheckOptions({
+    lookupFrom: {
+      entity: 'product',
+      idParam: 'id',
+      pathToUserId: 'shop.user',
+    },
+  })  
+  // TODO: CHECK IF USER OWNS THE PRODUCT OR BETTER YET OWNS THE SHOP IS ENOUGH
+  async updateTag(
+    @Param('id') id: string,
+    @Body() tagDto: TagDto
+  ) {
+    return this.productService.update(id, tagDto);
   }
 
   @Delete(':id')
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @ShopOwnerCheckOptions({
+    lookupFrom: {
+      entity: 'product',
+      idParam: 'id',
+      pathToUserId: 'shop.user',
+    },
+  })
   async remove(@Param('id') id: string) {
     return this.productService.remove(id);
   }
