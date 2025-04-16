@@ -9,6 +9,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 
 import { SwaggerDocs } from './docs/SwaggerDocs';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
 
 import * as glob from 'glob';
 import * as path from 'path';
@@ -25,6 +26,8 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.setGlobalPrefix(`/api/v1`);
+
+  app.use(cookieParser())
 
   // Pipes
   app.useGlobalPipes(new ValidationPipe({
@@ -73,7 +76,7 @@ async function bootstrap() {
       const customCssUrl = serverUrl + '/public/custom.css'
 
       const options = new DocumentBuilder()
-        .setTitle('Nestjs API')
+        .setTitle('EBP')
         .setDescription('The nestjs API description')
         .setVersion('1.0')
         .addServer(serverUrl)

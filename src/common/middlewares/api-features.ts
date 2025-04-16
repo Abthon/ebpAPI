@@ -23,17 +23,10 @@ export class APIFeatures {
   // Done
   filter() {
     if (this.queryParams?.filters) {
-
-      const rawFilters = Array.isArray(this.queryParams.filters)
-      ? this.queryParams.filters.join(',')
-      : this.queryParams.filters;
-
-      const filters = rawFilters.split(',').map((filter: string) => filter.trim());
-
-      // const filters = this.queryParams.filters.split(',').map((filter: string) => filter.trim());
+      const filters = this.queryParams.filters.split(',').map((filter: string) => filter.trim());
 
       filters.forEach((filter: string, index: number) => {
-        const match = filter.match(/^(.*?)(=|>=|<=|>|<|!=)(.*)$/);
+        const match = filter.match(/^(.*?)(=|:=|>=|<=|>|<|!=)(.*)$/);
 
         if (match) {
           const [_, field, operator, value] = match;
@@ -55,22 +48,35 @@ export class APIFeatures {
             fieldPath = `${this.tableName}.${fieldParts[0]}`;
           }
 
-                  // Use a unique parameter name for each filter
-          const paramName = `${field}_${index}`;
-          let condition = '';
-          let queryValue = value;
-
-          if (operator === '=') {
-            condition = `${fieldPath} LIKE :${paramName}`;
-            queryValue = `%${value}%`; // For LIKE operation
+          // Handle NULL checks
+          if (value === 'null') {
+            const condition = `${fieldPath} IS NULL`;
+            index === 0
+              ? this.query.where(condition)
+              : this.query.andWhere(condition);
+          } else if (value === '!null' || value === '!=null') {
+            const condition = `${fieldPath} IS NOT NULL`;
+            index === 0
+              ? this.query.where(condition)
+              : this.query.andWhere(condition);
           } else {
-            condition = `${fieldPath} ${operator} :${paramName}`;
-          }
-
-          if (index === 0) {
-            this.query.where(condition, { [paramName]: queryValue });
-          } else {
-            this.query.andWhere(condition, { [paramName]: queryValue });
+            const paramName = `${field}_${index}`;
+            let condition = '';
+            let queryValue = value;
+  
+            if (operator === '=') {
+              condition = `${fieldPath} LIKE :${paramName}`;
+              queryValue = `%${value}%`;
+            }  else if (operator === ':=') {
+              condition = `${fieldPath} = :${paramName}`;
+              queryValue = value; // For = operation  
+            } else {
+              condition = `${fieldPath} ${operator} :${paramName}`;
+            }
+  
+            index === 0
+              ? this.query.where(condition, { [paramName]: queryValue })
+              : this.query.andWhere(condition, { [paramName]: queryValue });
           }
         }
       });

@@ -37,7 +37,7 @@ import { EmailModule } from 'src/email/email.module';
     PhoneLoginStrategy,
     PhoneOtpStrategy,
     AdminJwtStrategy, UserJwtStrategy,
-    // ...Object.values(jwtStrategies),
+    ...Object.values(jwtStrategies),
     ...Object.values(jwtRereshStrategies), 
   ],
   exports: [AuthService]

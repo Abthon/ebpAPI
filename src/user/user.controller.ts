@@ -41,8 +41,10 @@ export class UserController {
     new AdminJwtAuthGuard()
   ])  
   @Get()
-  findAll() {
-    return this.userService.findAll();
+  findAll(
+    @Query() queryparams?: FindAllQueryParams
+  ) {
+    return this.userService.findAll(queryparams);
   }
 
   @ApiFindOneQueryParams([

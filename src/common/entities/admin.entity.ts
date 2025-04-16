@@ -3,6 +3,7 @@ import { CommonEntity } from './common.entity';
 import 'reflect-metadata';
 import { ApiProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
+import { BaseStatus } from '../constants';
 
 @Entity()
 export class Admin extends CommonEntity {
@@ -45,4 +46,12 @@ export class Admin extends CommonEntity {
     @ApiProperty()
     @Column()
     password: string;
+
+    @ApiProperty({ enum: BaseStatus, default: BaseStatus.INACTIVE })
+    @Column({
+        type: "enum",
+        default: BaseStatus.INACTIVE,
+        enum: BaseStatus,
+    })
+    status: BaseStatus;
 }

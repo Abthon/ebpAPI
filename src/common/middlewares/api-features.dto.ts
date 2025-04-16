@@ -35,7 +35,7 @@ export class FindAllQueryParams<T=any> {
   })
   @IsOptional()
   @IsString()
-  filters?: string | DeepKeyOf<T>[];
+  filters?: string;
 
   @ApiProperty({
     description: 'Comma-separated sorting fields in the format field=order (ASC/DESC). Use "random" for random order.',
@@ -74,7 +74,7 @@ export class FindOneQueryParams<T=any> {
 
   @ApiProperty({
     description: 'Comma-separated filters in the format field=operator=value. Supports relations.',
-    example: 'id>=25',
+    example: 'id!=null',
     required: false,
   })
   @IsOptional()
@@ -101,19 +101,19 @@ export function ApiFindOneQueryParams(guards: any[] = []) {
     ApiQuery({
       name: 'fields',
       description: 'Comma-separated list of fields to select. Supports relations.',
-      example: 'id',
+      example: '',
       required: false,
     }),
     ApiQuery({
       name: 'filters',
       description: 'Comma-separated filters in the format field=operator=value. Supports relations.',
-      example: 'id>=25',
+      example: 'id!=null',
       required: false,
     }),
     ApiQuery({
       name: 'sort',
       description: 'Comma-separated sorting fields in the format field=order (ASC/DESC).',
-      example: 'id=DESC',
+      example: '',
       required: false,
     }),
   );
@@ -125,31 +125,31 @@ export function ApiFindAllQueryParams(guards: any[] = []) {
     ApiQuery({
       name: 'fields',
       description: 'Comma-separated list of fields to select. Supports relations.',
-      example: 'id',
+      example: '',
       required: false,
     }),
     ApiQuery({
       name: 'filters',
       description: 'Comma-separated filters in the format field=operator=value. Supports relations.',
-      example: 'id=25',
+      example: '',
       required: false,
     }),
     ApiQuery({
       name: 'sort',
       description: 'Comma-separated sorting fields in the format field=order (ASC/DESC).',
-      example: 'id=DESC',
+      example: '',
       required: false,
     }),
     ApiQuery({
       name: 'take',
       description: 'Number of results per page (pagination). Defaults to 10.',
-      example: 10,
+      // example: ,
       required: false,
     }),
     ApiQuery({
       name: 'page',
       description: 'Current page number for pagination. Defaults to 1.',
-      example: 2,
+      // example: 2,
       required: false,
     }),
   );

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Shop Status Update - <%= APPNAME %></title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f6f9fc;
+      color: #333;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 30px;
+      border: 1px solid #ddd;
+    }
+    .status-box {
+      margin: 15px 0;
+      padding: 15px;
+      border-radius: 6px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .approved {
+      background-color: '#d4edda';
+      color: '#155724';
+    }
+    .verified {
+      background-color: <%= isVerified ? '#d4edda' : '#f8d7da' %>;
+      color: <%= isVerified ? '#155724' : '#721c24' %>;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #999;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <p>Hello,</p>
+    <p>
+      Here's the latest update on your shop in <strong><%= APPNAME %></strong>.
+    </p>
+
+    <div class="status-box approved">
+      Approval Status: <%= status  %>
+    </div>
+
+    <div class="status-box verified">
+      Verification Status: <%= isVerified ? 'Verified ✅' : 'Not Verified ❌' %>
+    </div>
+
+    <p>
+      If you have questions, please reply to this email or contact our support team.
+    </p>
+
+    <p>Best regards,<br/>The <%= APPNAME %> Team</p>
+
+    <div class="footer">
+      &copy; <%= new Date().getFullYear() %> <%= APPNAME %>. All rights reserved.
+    </div>
+  </div>
+</body>
+</html>
