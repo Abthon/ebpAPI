@@ -12,6 +12,9 @@ import { AdminModule } from './admin/admin.module';
 import { SmsModule } from './sms/sms.module';
 import { EmailModule } from './email/email.module';
 import { ShopModule } from './shop/shop.module';
+import { ProductModule } from './product/product.module';
+import { CategoryModule } from './category/category.module';
+import { AnnouncementModule } from './announcement/announcement.module';
 
 
 @Module({
@@ -31,6 +34,9 @@ import { ShopModule } from './shop/shop.module';
     SmsModule,
     EmailModule,
     ShopModule,
+    ProductModule,
+    CategoryModule,
+    AnnouncementModule,
   ],
   controllers: [AppController],
   providers: [AppService,    {
