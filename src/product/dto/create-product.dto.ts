@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 import { ProductStatus, ProductType } from '../../common/entities/product.entity';
 
 export class CreateProductDto {
@@ -15,7 +15,7 @@ export class CreateProductDto {
     description: 'Full product description',
     example: 'The latest iPhone with advanced features, including a better camera and longer battery life.'
   })
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   description: string;
 
@@ -23,7 +23,7 @@ export class CreateProductDto {
     description: 'Short product description for listings',
     example: 'Advanced iPhone with Pro camera system'
   })
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   shortDescription: string;
 
@@ -32,7 +32,7 @@ export class CreateProductDto {
     example: 1,
     default: 1
   })
-  @IsOptional()
+  @IsNotEmpty()
   @IsNumber()
   @Min(1)
   minimumOrder?: number;
@@ -66,13 +66,6 @@ export class CreateProductDto {
   @Min(0)
   discountPrice?: number;
 
-  @ApiProperty({
-    description: 'Shop ID',
-    example: '123e4567-e89b-12d3-a456-426614174000'
-  })
-  @IsNotEmpty()
-  @IsString()
-  shopId: string;
 
   @ApiProperty({
     description: 'Category ID',
@@ -80,8 +73,16 @@ export class CreateProductDto {
     required: false
   })
   @IsOptional()
-  @IsString()
-  categoryId?: string;
+  @IsUUID()
+  category?: string;
+
+  @ApiProperty({
+    description: 'Shop ID',
+    example: '123e4567-e89b-12d3-a456-426614174000'
+  })
+  @IsNotEmpty()
+  @IsUUID()
+  shop: string;
 
   @ApiProperty({
     description: 'Product type',

@@ -76,14 +76,11 @@ export class CreateShopDto {
   })
   @IsNotEmpty()
   @IsString()
-  city: string;
-
-  // @ApiProperty({
-  //   description: 'ID of the user who owns or created the store',
-  //   example: 42,
-  // })
-  // @IsNotEmpty()
-  // user: number;
+  city?: string;
+  
+  user: string
 
   status?: ShopStatus;
+
+
 }

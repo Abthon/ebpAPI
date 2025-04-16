@@ -53,8 +53,9 @@ export class Shop extends CommonEntity {
   city: string;
 
   @ApiProperty({ type: () => User })
-  @ManyToOne(() => User, {cascade: true})
-  @JoinColumn({ name: 'userId' })
+  // TODO: CHANGE NULLABLE TO FALSE
+  @ManyToOne(() => User, {cascade: true, nullable: true})
+  @JoinColumn({ name: 'user' })
   user: User;
 
   @ApiProperty({ enum: ShopStatus, default: ShopStatus.PENDING })

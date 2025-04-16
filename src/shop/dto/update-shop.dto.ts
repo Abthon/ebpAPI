@@ -1,4 +1,64 @@
-import { PartialType } from '@nestjs/swagger';
-import { CreateShopDto } from './create-shop.dto';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
-export class UpdateShopDto extends PartialType(CreateShopDto) {}
+export class UpdateShopDto {
+
+    @ApiProperty({
+    description: 'Unique name of the store',
+    example: 'Tech Haven',
+    })
+    @IsString()
+    @IsOptional()
+    name: string;
+
+    @ApiProperty({
+    description: 'Optional description of the store',
+    example: 'We sell premium tech gadgets and accessories.',
+    nullable: true,
+    })
+    @IsOptional()
+    @IsString()
+    description?: string;
+
+    @ApiProperty({
+    description: 'Store address',
+    example: '123 Main Street, Suite 400',
+    nullable: true,
+    })
+    @IsOptional()
+    @IsString()
+    address?: string;
+
+    @ApiProperty({
+    description: 'Latitude coordinate of the store location',
+    example: 37.7749,
+    })
+    @IsOptional()
+    @IsNumber()
+    latitude: number;
+
+    @ApiProperty({
+    description: 'Longitude coordinate of the store location',
+    example: -122.4194,
+    })
+    @IsOptional()
+    @IsNumber()
+    longitude: number;
+
+    @ApiProperty({
+    description: 'Country where the store is located',
+    example: 'United States',
+    nullable: true,
+    })
+    @IsOptional()
+    @IsString()
+    country?: string;
+
+    @ApiProperty({
+    description: 'City where the store is located',
+    example: 'Addis Ababa',
+    })
+    @IsOptional()
+    @IsString()
+    city?: string;
+}
