@@ -7,7 +7,6 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { LoggerService } from '../logger/logger.service';
 import { FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 import { APIFeatures } from 'src/common/middlewares/api-features';
-import { ShopService } from 'src/shop/shop.service';
 
 @Injectable()
 export class ProductService {
@@ -15,15 +14,15 @@ export class ProductService {
     @InjectRepository(Product)
     private productRepository: Repository<Product>,
     private readonly logger: LoggerService,
-    private readonly shopService: ShopService,
+    // private readonly shopService: ShopService,
   ) {}
 
   async create(createProductDto: CreateProductDto): Promise<Product> {
     try {
       const product = this.productRepository.create({
-          ...createProductDto,
-          shop: { id: createProductDto?.shop }, 
-          category: { id: createProductDto?.category } 
+        ...createProductDto,
+        shop: { id: createProductDto?.shop }, 
+        ...(createProductDto.category && { category: { id: createProductDto.category } }),
       });
       return await this.productRepository.save(product);
     } catch (error) {
@@ -58,11 +57,6 @@ export class ProductService {
   async update(id: string, updateProductDto: UpdateProductDto): Promise<Product> {
     try {
       const product = await this.findOne(id);
-      
-      // If shopId is provided, verify shop exists
-      if (updateProductDto.shop) {
-        await this.shopService.findOne(updateProductDto.shop);
-      }
       
       Object.assign(product, updateProductDto);
       

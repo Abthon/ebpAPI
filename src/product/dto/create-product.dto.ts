@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Min } from 'class-validator';
-import { ProductStatus, ProductType } from '../../common/entities/product.entity';
-
+import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { ProductType } from 'src/common/entities/product.entity';
+import { TagDto } from './create-tag.dto';
 export class CreateProductDto {
   @ApiProperty({
     description: 'Product name',
@@ -83,6 +83,8 @@ export class CreateProductDto {
   @IsNotEmpty()
   @IsUUID()
   shop: string;
+  
+  static readonly SHOP_FIELD = 'shop';
 
   @ApiProperty({
     description: 'Product type',
@@ -112,4 +114,12 @@ export class CreateProductDto {
   @IsNumber()
   @Min(0)
   stock?: number;
-} 
+
+  @ApiProperty({
+    description: 'Multiple tags',
+    example: [{name:'latest'},{name:'white'},{name:'warranty'}]
+  })
+  @IsOptional()
+  @IsArray()
+  tag: TagDto[];
+}

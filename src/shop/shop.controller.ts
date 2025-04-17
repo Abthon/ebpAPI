@@ -45,7 +45,7 @@ export class ShopController {
   //? TODO: Allow for admin 
   @Patch(':id')
   @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({ fields: 'user.id' })
+  @ShopOwnerCheckOptions({ field: 'user.id' })
   async update(
     @Param('id') id: string,
     @Body() updateShopDto: UpdateShopDto
@@ -72,7 +72,7 @@ export class ShopController {
 
   @Delete(':id')
   @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({ fields: 'user.id' })
+  @ShopOwnerCheckOptions({ field: 'user.id' })
   async remove(
     @CurrentUser() user: TokenPayload,
     @Param('id') id: string
