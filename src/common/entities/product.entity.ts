@@ -11,7 +11,7 @@ import { Shop } from "./shop.entity";
 import { Category } from "./category.entity";
 import { MoneyColumnDecorator } from "../decorators/monetary-decorator";
 import { Tag } from "./tag.entity";
-import { Warrant } from "./warrant.entity";
+import { Warranty } from "./warranty.entity";
 
 export enum ProductType {
   SIMPLE = "simple",
@@ -105,8 +105,8 @@ export class Product extends CommonEntity {
   
   @ApiProperty({ 
     description: 'Product warranties', 
-    type: () => Warrant
+    type: () => Warranty
   })
-  @OneToMany(() => Warrant, (warrant) => warrant.product, { cascade: true })
-  warrants: Warrant[];
+  @OneToMany(() => Warranty, (warranty) => warranty.product, { cascade: true })
+  warranty: Warranty[];
 } 

@@ -9,7 +9,6 @@ import { TokenPayload } from '../common/constants';
 import { Announcement } from '../common/entities/announcement.entity';
 import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 
-@ApiTags('announcements')
 @Controller('announcements')
 export class AnnouncementController {
   constructor(private readonly announcementService: AnnouncementService) {}

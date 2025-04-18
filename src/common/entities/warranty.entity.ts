@@ -3,24 +3,24 @@ import {
   Column,
   JoinColumn,
   ManyToOne,
-  PrimaryGeneratedColumn
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { Product } from './product.entity';
 import { CommonEntity } from './common.entity';
 
 @Entity()
-export class Warrant extends CommonEntity {
+export class Warranty extends CommonEntity {
+
   @ApiProperty({ description: 'Whether this warranty is approved' })
   @Column({
     type: 'boolean',
     default: false,
   })
-  warrantApproved: boolean;
+  approved: boolean;
 
   @ApiProperty({ description: 'What this warranty covers' })
   @Column()
-  whatItCovers: string;
+  covers: string;
 
   @ApiProperty({ description: 'Title of the warranty' })
   @Column()
@@ -28,7 +28,7 @@ export class Warrant extends CommonEntity {
 
   @ApiProperty({ description: 'What this warranty does not cover' })
   @Column()
-  whatItDoNotCover: string;
+  doesNotCover: string;
 
   @ApiProperty({ description: 'Duration of the warranty in days' })
   @Column()
@@ -42,7 +42,7 @@ export class Warrant extends CommonEntity {
     description: 'The product this warranty is for',
     type: () => Product // Lazy loading to resolve circular dependency
   })
-  @ManyToOne(() => Product, (product) => product.warrants)
+  @ManyToOne(() => Product, (product) => product.warranty)
   @JoinColumn()
   product: Product;
 } 
