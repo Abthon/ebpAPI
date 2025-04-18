@@ -24,7 +24,6 @@ jobs:
         echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
         chmod 600 ~/.ssh/id_rsa
         ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts
-        ssh -T git@github.com
         echo "SSH key and known hosts configured."
 
     - name: Deploy Environment
