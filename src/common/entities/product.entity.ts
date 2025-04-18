@@ -11,6 +11,7 @@ import { Shop } from "./shop.entity";
 import { Category } from "./category.entity";
 import { MoneyColumnDecorator } from "../decorators/monetary-decorator";
 import { Tag } from "./tag.entity";
+import { Warrant } from "./warrant.entity";
 
 export enum ProductType {
   SIMPLE = "simple",
@@ -61,8 +62,6 @@ export class Product extends CommonEntity {
   @MoneyColumnDecorator()
   discountPrice: number;
 
-
-
   @ApiProperty()
   @Column({
     type: "enum",
@@ -78,6 +77,7 @@ export class Product extends CommonEntity {
     default: ProductStatus.PENDING,
   })
   status: ProductStatus;
+  
   @ApiProperty()
   @Column({
     nullable: true
@@ -102,4 +102,11 @@ export class Product extends CommonEntity {
   @OneToMany(() => Tag, tag => tag.product, { cascade: true })
   @JoinColumn({})
   tag: Tag[];
+  
+  @ApiProperty({ 
+    description: 'Product warranties', 
+    type: () => Warrant
+  })
+  @OneToMany(() => Warrant, (warrant) => warrant.product, { cascade: true })
+  warrants: Warrant[];
 } 
