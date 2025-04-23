@@ -2,7 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString, Min, ValidateNested } from 'class-validator';
 import { CreateCombinationDto } from './create-combination.dto';
+<<<<<<< HEAD
 import { Product } from 'src/common/entities/product.entity';
+=======
+>>>>>>> c1260c2cc6d14183d0b9aba9fbcab8d7d38343af
 
 export class CreateVariantDto {
   @ApiProperty({
@@ -41,6 +44,7 @@ export class CreateVariantDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateCombinationDto)
+<<<<<<< HEAD
   combinations?: CreateCombinationDto[];
 
 
@@ -49,4 +53,7 @@ export class CreateVariantDto {
   updatedAt?: string
   createdAt?: string
   deletedAt?: string
+=======
+  combinations: CreateCombinationDto[];
+>>>>>>> c1260c2cc6d14183d0b9aba9fbcab8d7d38343af
 }
