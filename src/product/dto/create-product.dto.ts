@@ -2,6 +2,12 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 import { ProductType } from 'src/common/entities/product.entity';
 import { TagDto } from './create-tag.dto';
+import { Type } from 'class-transformer';
+import { CreateGroupDto } from './create-group.dto';
+import { ValidateNested } from 'class-validator';
+import { CreateOptionDto } from './create-option.dto';
+import { CreateVariantDto } from './create-variant.dto';
+
 export class CreateProductDto {
   @ApiProperty({
     description: 'Product name',
@@ -122,4 +128,34 @@ export class CreateProductDto {
   @IsOptional()
   @IsArray()
   tag: TagDto[];
+
+  @ApiProperty({
+    description: 'Options for this group',
+    // type: [CreateGroupDto],
+    example: [{ name: 'color', options: [{name: 'red'},{name: 'blue'} ]}, { name: 'size', options: [{name: 'medium'},{name: 'large'} ] }]
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateGroupDto)
+  groups?: CreateGroupDto[];
+
+  @ApiProperty({
+    description: 'Product variants (for variable products)',
+    type: [CreateVariantDto],
+    example: [{ 
+      price: 999.99, 
+      discountPrice: 899.99,
+      imageUrl: 'https://example.com/images/red-iphone-13-pro.jpg',
+      combinations: [
+        { option: '123e4567-e89b-12d3-a456-426614174000' }
+      ]
+    }],
+    required: false
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateVariantDto)
+  variants?: CreateVariantDto[];
 }
