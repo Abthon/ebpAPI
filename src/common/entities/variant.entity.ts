@@ -19,7 +19,7 @@ export class Variant extends CommonEntity {
     type: () => Product 
   })
   @ManyToOne(() => Product, (product) => product.variants)
-  product: Product;
+  product?: Product;
 
   @ApiProperty({ description: 'Variant price' })
   @Column({
@@ -36,11 +36,11 @@ export class Variant extends CommonEntity {
     scale: 2,
     nullable: true
   })
-  discountPrice: number;
+  discountPrice?: number;
 
   @ApiProperty({ description: 'Variant image URL' })
   @Column({ nullable: true })
-  imageUrl: string;
+  imageUrl?: string;
 
   @ApiProperty({ 
     description: 'Variant inventory information',
@@ -48,7 +48,7 @@ export class Variant extends CommonEntity {
   })
   @OneToOne(() => Inventory)
   @JoinColumn()
-  inventory: Inventory;
+  inventory?: Inventory;
 
   @ApiProperty({ 
     description: 'Combinations of options that make up this variant',

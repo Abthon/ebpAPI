@@ -26,7 +26,7 @@ export class ProductService {
       // Create product with basic properties
       const product = this.productRepository.create({
         ...createProductDto,
-        shop: { id: createProductDto?.shop }, 
+        shop: { id: createProductDto?.shop },
         ...(createProductDto.category && { category: { id: createProductDto.category } }),
       });
       return await this.productRepository.save(product);

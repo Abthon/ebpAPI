@@ -116,7 +116,7 @@ export class Product extends CommonEntity {
     description: 'Product variation groups',
     type: () => [Group]
   })
-  @OneToMany(() => Group, (group) => group.product, { cascade: true })
+  @OneToMany(() => Group, (group) => group.product, { cascade: true, eager: true })
   groups: Group[];
 
   @ApiProperty({ 
@@ -124,5 +124,5 @@ export class Product extends CommonEntity {
     type: () => [Variant]
   })
   @OneToMany(() => Variant, (variant) => variant.product, { cascade: true })
-  variants: Variant[];
+  variants?: Variant[];
 } 
