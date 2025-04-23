@@ -2,23 +2,28 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Product } from '../common/entities/product.entity';
+import { Group } from '../common/entities/group.entity';
+import { Option } from '../common/entities/option.entity';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { LoggerService } from '../logger/logger.service';
-import { FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
-import { APIFeatures } from 'src/common/middlewares/api-features';
+import { FindAllQueryParams, FindOneQueryParams } from '../common/middlewares/api-features.dto';
+import { APIFeatures } from '../common/middlewares/api-features';
 
 @Injectable()
 export class ProductService {
   constructor(
     @InjectRepository(Product)
     private productRepository: Repository<Product>,
+    @InjectRepository(Group)
+    private groupRepository: Repository<Group>,
     private readonly logger: LoggerService,
     // private readonly shopService: ShopService,
   ) {}
 
   async create(createProductDto: CreateProductDto): Promise<Product> {
     try {
+      // Create product with basic properties
       const product = this.productRepository.create({
         ...createProductDto,
         shop: { id: createProductDto?.shop }, 

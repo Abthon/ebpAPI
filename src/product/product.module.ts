@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Product } from '../common/entities/product.entity';
+import { Group } from '../common/entities/group.entity';
+import { Option } from '../common/entities/option.entity';
 import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
 import { ShopModule } from '../shop/shop.module';
@@ -8,7 +10,7 @@ import { LoggerModule } from '../logger/logger.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Product]),
+    TypeOrmModule.forFeature([Product, Group, Option]),
     ShopModule,
     LoggerModule
   ],
