@@ -7,29 +7,79 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { LoggerService } from '../logger/logger.service';
 import { FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 import { APIFeatures } from 'src/common/middlewares/api-features';
+import { ProductPicture } from 'src/common/entities/product_picture.entity';
+import { FileDraft } from 'src/common/entities/file_draft.entity';
+
+import * as fs from 'fs';
+import * as path from 'path';
+import { ValidFolders } from 'src/common/constants';
+export interface ProductWithPictures {
+  product: Product;
+  productPicture: ProductPicture[];
+}  
 
 @Injectable()
 export class ProductService {
   constructor(
-    @InjectRepository(Product)
-    private productRepository: Repository<Product>,
     private readonly logger: LoggerService,
-    // private readonly shopService: ShopService,
+    @InjectRepository(Product) private productRepository: Repository<Product>,
+    @InjectRepository(FileDraft) private fileDraftRepository: Repository<FileDraft>,
+    @InjectRepository(ProductPicture) private productPictureRepository: Repository<ProductPicture>,
   ) {}
 
-  async create(createProductDto: CreateProductDto): Promise<Product> {
+  async create(createProductDto: CreateProductDto): Promise<ProductWithPictures>  {
     try {
       const product = this.productRepository.create({
         ...createProductDto,
         shop: { id: createProductDto?.shop }, 
         ...(createProductDto.category && { category: { id: createProductDto.category } }),
       });
-      return await this.productRepository.save(product);
+      const savedProduct = await this.productRepository.save(product);
+
+      const draftFiles = await this.fileDraftRepository.find({
+        where: { uploadUuid: createProductDto.uploadUuid },
+      });
+  
+      if (!draftFiles.length) {
+        throw new NotFoundException('No uploaded draft images found.');
+      }
+
+      const productPicture: ProductPicture[] = [];
+
+      for (const draft of draftFiles) {
+        console.log("Draft image: ", draft.image)
+        const picture = this.productPictureRepository.create({
+          image: '',
+          isCoverImage: false,
+          product: savedProduct,
+        });
+  
+        const savedPicture = await this.productPictureRepository.save(picture);
+
+        const ext = path.extname(draft.image);
+        const finalPath = `/app/uploads/${ValidFolders.PRODUCT}/${savedProduct.id}/${savedPicture.id}${ext}`;
+        const tmpFilePath = `/app/uploads/${ValidFolders.PRODUCT}/${createProductDto.uploadUuid}/${draft.id}${ext}`;
+  
+        savedPicture.image = `${savedProduct.id}/${savedPicture.id}${ext}`;
+        await this.productPictureRepository.save(savedPicture);
+        productPicture.push(savedPicture);
+      
+        fs.mkdirSync(path.dirname(finalPath), { recursive: true });
+        fs.renameSync(tmpFilePath, finalPath);
+      }
+  
+      await this.fileDraftRepository.remove(draftFiles);
+  
+      return {
+        product: savedProduct,
+        productPicture,
+      };
     } catch (error) {
       this.logger.error(`Failed to create product: ${error.message}`, error.stack);
       throw error;
     }
   }
+
 
   async findAll(queryParams?: FindAllQueryParams) {
     try {

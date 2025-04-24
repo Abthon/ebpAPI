@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -8,6 +8,9 @@ import { StatusProductDto } from './dto/status-product.dto';
 import { TagDto } from './dto/create-tag.dto';
 import { ShopOwnerCheckOptions } from 'src/common/decorators/shop-owner-check-options.decorator';
 import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
+import { MoveFolderInterceptor } from 'src/common/interceptors/move-file.interceptor';
+import { Final_Files_Dir, Tmp_Files_Dir, ValidFolders } from 'src/common/constants';
+import { DeleteExistingFolderInterceptor } from 'src/common/interceptors/delete-file.interceptor';
 
 @Controller('products')
 export class ProductController {
@@ -16,6 +19,14 @@ export class ProductController {
   @Post()
   @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
   @ShopOwnerCheckOptions({source:'body', field:CreateProductDto.SHOP_FIELD})
+  @UseInterceptors(
+    new MoveFolderInterceptor({
+      fromBaseDir: Tmp_Files_Dir,
+      toBaseDir: Final_Files_Dir,
+      subDir: ValidFolders.PRODUCT,
+      subSubDir: (req) => req.body?.uploadUuid,
+    })
+  )       
   async create(
     @Body() createProductDto: CreateProductDto
   ) {
@@ -45,7 +56,15 @@ export class ProductController {
       idParam: 'id',
       pathToUserId: 'shop.user',
     },
-  })  
+  })
+  //  TODO: UNIMLEMENTED
+  // @UseInterceptors(
+  //   fileUpload( FILE_UPLOAD_KEY , {
+  //     baseDir: Final_Files_Dir,
+  //     subDir: ValidFolders.PRODUCT,
+  //     subSubDir: (req) => req.params.id,
+  //   })
+  // )
   async update(
     @Param('id') id: string,
     @Body() updateProductDto: UpdateProductDto
@@ -88,6 +107,13 @@ export class ProductController {
       pathToUserId: 'shop.user',
     },
   })
+  @UseInterceptors(
+    new DeleteExistingFolderInterceptor({
+      baseDir: Final_Files_Dir,
+      subDir: ValidFolders.PRODUCT,
+      subSubDir: (req) => req.params.id,
+    })
+  ) 
   async remove(@Param('id') id: string) {
     return this.productService.remove(id);
   }
