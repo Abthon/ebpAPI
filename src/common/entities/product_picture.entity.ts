@@ -13,6 +13,7 @@ export class ProductPicture extends CommonEntity {
     @Column({nullable: true})
     isCoverImage: boolean;
 
+    @ApiProperty({ type: () => Product })
     @ManyToOne(() => Product, Product => Product.productPicture, {
         onDelete: 'CASCADE',
       })
