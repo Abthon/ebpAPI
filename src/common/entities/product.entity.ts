@@ -11,6 +11,7 @@ import { Shop } from "./shop.entity";
 import { Category } from "./category.entity";
 import { MoneyColumnDecorator } from "../decorators/monetary-decorator";
 import { Tag } from "./tag.entity";
+import { ProductPicture } from "./product_picture.entity";
 
 export enum ProductType {
   SIMPLE = "simple",
@@ -61,8 +62,6 @@ export class Product extends CommonEntity {
   @MoneyColumnDecorator()
   discountPrice: number;
 
-
-
   @ApiProperty()
   @Column({
     type: "enum",
@@ -91,15 +90,23 @@ export class Product extends CommonEntity {
   })
   stock: number;
 
+  @ApiProperty()
   @ManyToOne(() => Shop, shop => shop.products)
   @JoinColumn({ name: 'shop' })
   shop: Shop;
   
+  @ApiProperty()
   @ManyToOne(() => Category, category => category.products)
   @JoinColumn({ name: 'category' })
   category: Category;
 
+  @ApiProperty()
   @OneToMany(() => Tag, tag => tag.product, { cascade: true })
   @JoinColumn({})
   tag: Tag[];
+
+  @ApiProperty()
+  @OneToMany(() => ProductPicture, ProductPicture => ProductPicture.product, { cascade: true})
+  @JoinColumn({})
+  productPicture: ProductPicture[];
 } 

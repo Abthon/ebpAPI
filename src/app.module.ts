@@ -15,6 +15,7 @@ import { ShopModule } from './shop/shop.module';
 import { ProductModule } from './product/product.module';
 import { CategoryModule } from './category/category.module';
 import { AnnouncementModule } from './announcement/announcement.module';
+import { FileDraftModule } from './file_draft/file_draft.module';
 
 
 @Module({
@@ -37,6 +38,7 @@ import { AnnouncementModule } from './announcement/announcement.module';
     ProductModule,
     CategoryModule,
     AnnouncementModule,
+    FileDraftModule,
   ],
   controllers: [AppController],
   providers: [AppService,    {

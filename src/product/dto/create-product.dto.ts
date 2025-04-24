@@ -122,4 +122,13 @@ export class CreateProductDto {
   @IsOptional()
   @IsArray()
   tag: TagDto[];
+
+  @ApiProperty({
+    description: 'Upload UUID for draft images',
+    example: 'd9213024-95fd-4d7e-ac30-1eac74c737e9',
+    required: false
+  })
+  @IsOptional()
+  @IsString()
+  uploadUuid?: string;
 }
