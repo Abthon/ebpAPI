@@ -2,14 +2,11 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } f
 import { AnnouncementService } from './announcement.service';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 import { UpdateAnnouncementDto } from './dto/update-announcement.dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
-import { UserJwtAuthGuard, AdminJwtAuthGuard } from '../common/guard/jwt-auth.guard';
+import { AdminJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/get-user-decorator';
 import { TokenPayload } from '../common/constants';
-import { Announcement } from '../common/entities/announcement.entity';
 import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 
-@ApiTags('announcements')
 @Controller('announcements')
 export class AnnouncementController {
   constructor(private readonly announcementService: AnnouncementService) {}

@@ -12,7 +12,7 @@ export class SwaggerDocs {
   private consumesConfig: string;
   private operationSummary: string;
   private paramConfig?: { name: string; description: string }[];
-  private bodyConfig?: { type?: any; examples?: ExamplesObject, description?: string, properties?: any };
+  private bodyConfig?: { type?: any; examples?: ExamplesObject, description?: string, properties?: any, schema?: any };
   private responses: { status: number; description: string, examples?: ExamplesObject, type?: any}[];
   private bearerAuth?: boolean;
 
@@ -20,7 +20,7 @@ export class SwaggerDocs {
     args:{
         operationSummary?: string,
         responses?: { status: number; description: string, examples?: ExamplesObject, type?: any }[],
-        bodyConfig?: {type?:any, description?: string; examples?: ExamplesObject, properties?: any },
+        bodyConfig?: {type?:any, description?: string; examples?: ExamplesObject, properties?: any, schema?: any},
         paramConfig?: { name: string; description: string }[],
         consumesConfig?: string,
         }
@@ -106,6 +106,22 @@ export class SwaggerDocs {
               };
             }
           }
+        }
+
+        // Handle file upload manually if 'multipart/form-data' is used
+        if (this.consumesConfig === 'multipart/form-data') {
+          this.bodyConfig = {
+            description: 'File upload',
+            schema: {
+              type: 'object',
+              properties: {
+                image: {
+                  type: 'string',
+                  format: 'binary',
+                },
+              },
+            },
+          };
         }
 
       const decorators = [
