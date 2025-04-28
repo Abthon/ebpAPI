@@ -3,8 +3,6 @@ import {
     Column,
     ManyToOne,
     OneToMany,
-    JoinColumn,
-    Repository
   } from 'typeorm';
   import { ApiProperty } from '@nestjs/swagger';
   import { Product } from './product.entity';
@@ -21,8 +19,7 @@ import {
       description: 'The product this group belongs to',
       type: () => Product 
     })
-    @ManyToOne(() => Product, (product) => product.groups)
-    @JoinColumn()
+    @ManyToOne(() => Product, (product) => product.group)
     product: Product;
   
     @ApiProperty({ 

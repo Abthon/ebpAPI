@@ -61,7 +61,7 @@ export class ShopOwnerGuard implements CanActivate {
         .split('.')
         .reduce((obj: any, key: string) => obj?.[key], item);
       console.log({item:item.shop.user.id,id:ownerUserId.id,userid:user.id})
-      console.log(ownerUserId.id`` !== user.id)
+      console.log(ownerUserId.id !== user.id)
       console.log(!!item)
       if (!item || ownerUserId.id !== user.id) {
         throw new UnauthorizedException('You are not authorized to access this resource');

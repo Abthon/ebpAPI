@@ -38,9 +38,9 @@ export class Variant extends CommonEntity {
   })
   discountPrice: number;
 
-  @ApiProperty({ description: 'Variant image URL' })
+  @ApiProperty({ description: 'Variant image path' })
   @Column({ nullable: true })
-  imageUrl: string;
+  image: string;
 
   @ApiProperty({ 
     description: 'Variant inventory information',

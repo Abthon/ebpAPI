@@ -9,16 +9,15 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { LoggerService } from '../logger/logger.service';
 import { FindAllQueryParams, FindOneQueryParams } from '../common/middlewares/api-features.dto';
 import { APIFeatures } from '../common/middlewares/api-features';
+import { Variant } from 'src/common/entities/variant.entity';
+import { CreateVariantDto } from './dto/create-variant.dto';
 
 @Injectable()
 export class ProductService {
   constructor(
-    @InjectRepository(Product)
-    private productRepository: Repository<Product>,
-    @InjectRepository(Group)
-    private groupRepository: Repository<Group>,
     private readonly logger: LoggerService,
-    // private readonly shopService: ShopService,
+    @InjectRepository(Product) private productRepository: Repository<Product>,
+    @InjectRepository(Variant) private variantRepository: Repository<Variant>,
   ) {}
 
   async create(createProductDto: CreateProductDto): Promise<Product> {
@@ -35,6 +34,24 @@ export class ProductService {
       throw error;
     }
   }
+  // TODO: INSTEAD OF ADDING VARIANTS ON UPDATE DO IT HERE 
+  // async createVariant(id: string, createVariantDto: CreateVariantDto) {
+  //   try {
+  //     // const product = await this.productRepository.findOneOrFail({ where: { id } });
+  //     // const group = await this.groupRepository.findOneOrFail({ where: { id: createVariantDto } });
+
+  //     // Create a new option for the variant
+  //     const product = await this.productRepository.update(id,{
+  //       ...createVariantDto,
+  //       // product: { id },
+  //     });
+
+  //     return await this.productRepository.save(product);
+  //   } catch (error) {
+  //     this.logger.error(`Failed to create variant: ${error.message}`, error.stack);
+  //     throw error;
+  //   }
+  // }
 
   async findAll(queryParams?: FindAllQueryParams) {
     try {

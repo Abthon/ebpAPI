@@ -1,9 +1,6 @@
 import {
   Entity,
-  PrimaryGeneratedColumn,
   ManyToOne,
-  OneToOne,
-  JoinColumn,
 } from "typeorm";
 import { ApiProperty } from '@nestjs/swagger';
 import { CommonEntity } from './common.entity';
@@ -12,9 +9,11 @@ import { Variant } from "./variant.entity";
 
 @Entity()
 export class Combination extends CommonEntity {
-  @ApiProperty({ description: 'The option this combination references' })
-  @OneToOne(() => Option)
-  @JoinColumn()
+  @ApiProperty({ 
+    description: 'The option this combination references' 
+    ,type: () => Option
+  })
+  @ManyToOne(() => Option, (option) => option.combination)
   option: Option;
 
   @ApiProperty({ 

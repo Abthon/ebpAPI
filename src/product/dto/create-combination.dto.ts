@@ -1,14 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
-import { Variant } from 'src/common/entities/variant.entity';
+import { IsUUID } from 'class-validator';
 
 export class CreateCombinationDto {
-  @IsNotEmpty()
   @IsUUID()
-  option: string;
-  variant?: Variant;
-  id?: string
-  updatedAt?: string
-  createdAt?: string
-  deletedAt?: string
+  option:string;
 }

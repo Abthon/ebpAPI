@@ -93,6 +93,7 @@ export class Product extends CommonEntity {
   })
   stock: number;
 
+  @ApiProperty({type: () => Shop})
   @ManyToOne(() => Shop, shop => shop.products)
   @JoinColumn({ name: 'shop' })
   shop: Shop;
@@ -117,7 +118,7 @@ export class Product extends CommonEntity {
     type: () => [Group]
   })
   @OneToMany(() => Group, (group) => group.product, { cascade: true })
-  groups: Group[];
+  group: Group[];
 
   @ApiProperty({ 
     description: 'Product variants (for variable products)',

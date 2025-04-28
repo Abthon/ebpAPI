@@ -1,8 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsEnum, IsOptional, IsNumber, IsString, IsUUID, Min } from 'class-validator';
+import { IsArray, IsEnum, IsOptional, IsNumber, IsString, IsUUID, Min, ValidateNested } from 'class-validator';
 import { ProductType } from 'src/common/entities/product.entity';
 import { TagDto } from './create-tag.dto';
 import { ProductStatus } from 'src/common/entities/product.entity';
+import { CreateVariantDto } from './create-variant.dto';
+import { Type } from 'class-transformer';
 
 export class UpdateProductDto  {
     @ApiProperty({
@@ -114,6 +116,25 @@ export class UpdateProductDto  {
     @IsOptional()
     @IsArray()
     tag?: TagDto[]
+
+    @ApiProperty({
+    description: 'Product variants (for variable products)',
+    type: [CreateVariantDto],
+    example: [{ 
+      price: 999.99, 
+      discountPrice: 899.99,
+      image: 'https://example.com/images/red-iphone-13-pro.jpg',
+      combinations: [
+        { option: '123e4567-e89b-12d3-a456-426614174000' }
+      ]
+    }],
+    required: false
+    })
+    @IsOptional()
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CreateVariantDto)
+    variants?: CreateVariantDto[];
 
     status?: ProductStatus
 } 
