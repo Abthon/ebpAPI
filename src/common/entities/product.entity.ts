@@ -90,7 +90,7 @@ export class Product extends CommonEntity {
   })
   stock: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: () => Shop })
   @ManyToOne(() => Shop, shop => shop.products)
   @JoinColumn({ name: 'shop' })
   shop: Shop;
