@@ -12,6 +12,7 @@ import { Category } from "./category.entity";
 import { MoneyColumnDecorator } from "../decorators/monetary-decorator";
 import { Tag } from "./tag.entity";
 import { ProductPicture } from "./product_picture.entity";
+import { Warranty } from "./warranty.entity";
 
 export enum ProductType {
   SIMPLE = "simple",
@@ -77,6 +78,7 @@ export class Product extends CommonEntity {
     default: ProductStatus.PENDING,
   })
   status: ProductStatus;
+  
   @ApiProperty()
   @Column({
     nullable: true
@@ -109,4 +111,11 @@ export class Product extends CommonEntity {
   @OneToMany(() => ProductPicture, ProductPicture => ProductPicture.product, { cascade: true})
   @JoinColumn({})
   productPicture: ProductPicture[];
+  
+  @ApiProperty({ 
+    description: 'Product warranties', 
+    type: () => Warranty
+  })
+  @OneToMany(() => Warranty, (warranty) => warranty.product, { cascade: true })
+  warranty: Warranty[];
 } 
