@@ -4,25 +4,27 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
-} from "typeorm";
+} from 'typeorm';
 import { CommonEntity } from './common.entity';
-import { ApiProperty } from "@nestjs/swagger";
-import { Shop } from "./shop.entity";
-import { Category } from "./category.entity";
-import { MoneyColumnDecorator } from "../decorators/monetary-decorator";
-import { Tag } from "./tag.entity";
-import { ProductPicture } from "./product_picture.entity";
-import { Warranty } from "./warranty.entity";
+import { ApiProperty } from '@nestjs/swagger';
+import { Shop } from './shop.entity';
+import { Category } from './category.entity';
+import { MoneyColumnDecorator } from '../decorators/monetary-decorator';
+import { Tag } from './tag.entity';
+import { Warranty } from './warranty.entity';
+import { Group } from './group.entity';
+import { Variant } from './variant.entity';
+import { ProductPicture } from './product_picture.entity';
 
 export enum ProductType {
-  SIMPLE = "simple",
-  VARIABLE = "variable",
+  SIMPLE = 'simple',
+  VARIABLE = 'variable',
 }
 
 export enum ProductStatus {
-  APPROVED = "Approved",
-  PENDING = "Pending",
-  BLOCKED = "Blocked",
+  APPROVED = 'Approved',
+  PENDING = 'Pending',
+  BLOCKED = 'Blocked',
 }
 
 @Entity()
@@ -65,7 +67,7 @@ export class Product extends CommonEntity {
 
   @ApiProperty()
   @Column({
-    type: "enum",
+    type: 'enum',
     enum: ProductType,
     default: ProductType.SIMPLE,
   })
@@ -73,7 +75,7 @@ export class Product extends CommonEntity {
 
   @ApiProperty()
   @Column({
-    type: "enum",
+    type: 'enum',
     enum: ProductStatus,
     default: ProductStatus.PENDING,
   })
@@ -93,6 +95,7 @@ export class Product extends CommonEntity {
   stock: number;
 
   @ApiProperty({ type: () => Shop })
+  @ApiProperty({type: () => Shop})
   @ManyToOne(() => Shop, shop => shop.products)
   @JoinColumn({ name: 'shop' })
   shop: Shop;
@@ -118,4 +121,18 @@ export class Product extends CommonEntity {
   })
   @OneToMany(() => Warranty, (warranty) => warranty.product, { cascade: true })
   warranty: Warranty[];
+
+  @ApiProperty({ 
+    description: 'Product variation groups',
+    type: () => [Group]
+  })
+  @OneToMany(() => Group, (group) => group.product, { cascade: true })
+  group: Group[];
+
+  @ApiProperty({ 
+    description: 'Product variants (for variable products)',
+    type: () => [Variant]
+  })
+  @OneToMany(() => Variant, (variant) => variant.product, { cascade: true })
+  variants: Variant[];
 } 

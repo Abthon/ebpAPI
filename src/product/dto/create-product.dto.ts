@@ -2,6 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 import { ProductType } from 'src/common/entities/product.entity';
 import { TagDto } from './create-tag.dto';
+import { Type } from 'class-transformer';
+import { CreateGroupDto } from './create-group.dto';
+import { ValidateNested } from 'class-validator';
+
 export class CreateProductDto {
   @ApiProperty({
     description: 'Product name',
@@ -131,4 +135,29 @@ export class CreateProductDto {
   @IsOptional()
   @IsString()
   uploadUuid?: string;
+
+  @ApiProperty({
+    description: 'Options for this group',
+    example: [
+    {
+      name: 'color', 
+      options: [
+        {name: 'red'},
+        {name: 'blue'}, 
+      ]
+    }, 
+    {
+      name: 'size',  
+      options: [
+      {name: 'medium'},
+      {name: 'large'} 
+      ]
+    }
+  ]})
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateGroupDto)
+  groups?: CreateGroupDto[];
+
 }
