@@ -1,6 +1,13 @@
-import { Column, Entity } from 'typeorm';
-import { CommonEntity } from './common.entity';
+import {
+  Entity,
+  Column,
+  OneToOne,
+  JoinColumn,
+} from "typeorm";
 import { ApiProperty } from '@nestjs/swagger';
+import { CommonEntity } from './common.entity';
+import { Product } from "./product.entity";
+import { Variant } from "./variant.entity";
 
 export enum BackorderTypes {
   DO_NOT_ALLOW = "do not allow",
@@ -15,11 +22,11 @@ export class Inventory extends CommonEntity {
   sku: string;
 
   @ApiProperty({ description: 'Available quantity' })
-  @Column({ type: 'int', default: 0 })
-  quantity: number;
+  @Column({ type: 'int', default: 1 })
+  stockQuantity: number;
 
   @ApiProperty({ description: 'Threshold for low stock warning' })
-  @Column({ type: 'int', default: 5 })
+  @Column({ type: 'int', default: 1 })
   lowStockThreshold: number;
 
   @ApiProperty({ 
@@ -35,7 +42,7 @@ export class Inventory extends CommonEntity {
   allowBackorder: BackorderTypes;
 
   @ApiProperty({ description: 'Quantity per unit' })
-  @Column({ type: 'int', default: 1 })
+  @Column({ type: 'int', default: 0 })
   quantityPerUnit: number;
 
   @ApiProperty({ description: 'Weight per unit' })
@@ -45,4 +52,26 @@ export class Inventory extends CommonEntity {
   @ApiProperty({ description: 'Minimum order quantity allowed' })
   @Column({ type: 'int', default: 1 })
   allowedMinimumOrder: number;
-} 
+
+  @ApiProperty({ 
+    description: 'Product this inventory belongs to (if no variant)',
+    type: () => Product 
+  })
+  @OneToOne(() => Product, product => product.inventory, {
+    nullable: true,
+    onDelete: 'CASCADE'
+  })
+  @JoinColumn()
+  product: Product;
+
+  @ApiProperty({ 
+    description: 'Variant this inventory belongs to',
+    type: () => Variant 
+  })
+  @OneToOne(() => Variant, variant => variant.inventory, {
+    nullable: true,
+    onDelete: 'CASCADE'
+  })
+  @JoinColumn()
+  variant: Variant;
+}

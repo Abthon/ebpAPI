@@ -46,8 +46,7 @@ export class Variant extends CommonEntity {
     description: 'Variant inventory information',
     type: () => Inventory
   })
-  @OneToOne(() => Inventory)
-  @JoinColumn()
+  @OneToOne(() => Inventory, inventory => inventory.variant, { cascade: true })
   inventory: Inventory;
 
   @ApiProperty({ 
