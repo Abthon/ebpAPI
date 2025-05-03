@@ -19,6 +19,8 @@ import { FileDraftModule } from './file_draft/file_draft.module';
 import { OptionModule } from './product/option/option.module';
 import { CombinationModule } from './product/combination/combination.module';
 import { InventoryModule } from './product/inventory/inventory.module';
+import { CartModule } from './cart/cart.module';
+import { WishlistModule } from './wishlist/wishlist.module';
 
 
 @Module({
@@ -45,6 +47,8 @@ import { InventoryModule } from './product/inventory/inventory.module';
     OptionModule,
     CombinationModule,
     InventoryModule,
+    CartModule,
+    WishlistModule
   ],
   controllers: [AppController],
   providers: [AppService,    {

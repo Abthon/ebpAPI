@@ -22,20 +22,17 @@ export class OptionController {
       pathToUserId: 'product.shop.user',
     },
   })
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create a new option' })
+
   create(@Body() createOptionDto: CreateOptionDto) {
     return this.optionService.create(createOptionDto);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Find all options' })
   findAll(@Query() queryParams: FindAllQueryParams) {
     return this.optionService.findAll(queryParams);
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Find one option by ID' })
   findOne(
     @Param('id') id: string,
     @Query() queryParams: FindOneQueryParams
@@ -52,8 +49,7 @@ export class OptionController {
       pathToUserId: 'product.shop.user',
     },
   })
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Update an option by ID' })
+  
   update(@Param('id') id: string, @Body() updateOptionDto: UpdateOptionDto) {
     return this.optionService.update(id, updateOptionDto);
   }
@@ -67,8 +63,7 @@ export class OptionController {
       pathToUserId: 'product.shop.user',
     },
   })
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Delete an option by ID' })
+ 
   remove(@Param('id') id: string) {
     return this.optionService.remove(id);
   }

@@ -6,18 +6,17 @@ import {
   OneToOne,
   JoinColumn,
 } from "typeorm";
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
 import { CommonEntity } from './common.entity';
 import { Product } from "./product.entity";
 import { Inventory } from "./inventory.entity";
 import { Combination } from "./combination.entity";
+import { Cart } from "./cart.entity";
+import { Wishlist } from "./wishlist.entity";
 
 @Entity()
 export class Variant extends CommonEntity {
-  @ApiProperty({ 
-    description: 'The product this variant belongs to',
-    type: () => Product 
-  })
+  @ApiHideProperty()
   @ManyToOne(() => Product, (product) => product.variants)
   product: Product;
 
@@ -42,17 +41,19 @@ export class Variant extends CommonEntity {
   @Column({ nullable: true })
   image: string;
 
-  @ApiProperty({ 
-    description: 'Variant inventory information',
-    type: () => Inventory
-  })
+  @ApiHideProperty()
   @OneToOne(() => Inventory, inventory => inventory.variant, { cascade: true })
   inventory: Inventory;
 
-  @ApiProperty({ 
-    description: 'Combinations of options that make up this variant',
-    type: () => [Combination]
-  })
+  @ApiHideProperty()
   @OneToMany(() => Combination, (combination) => combination.variant, { cascade: true })
   combinations: Combination[];
+
+  @ApiHideProperty()
+  @OneToMany(() => Cart, (cart) => cart.variant)
+  carts: Cart[];
+
+  @ApiHideProperty()
+  @OneToMany(() => Wishlist, (wishlist) => wishlist.variant)
+  wishlists: Wishlist[];
 }
