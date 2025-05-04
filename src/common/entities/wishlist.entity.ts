@@ -1,10 +1,8 @@
 // src/common/entities/wishlist.entity.ts
 import {
     Entity,
-    Column,
     ManyToOne,
-    CreateDateColumn,
-    JoinColumn
+    CreateDateColumn
   } from "typeorm";
   import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
   import { CommonEntity } from './common.entity';
@@ -16,19 +14,13 @@ import {
   export class Wishlist extends CommonEntity {
     @ApiHideProperty()
     @ManyToOne(() => User, (user) => user.wishlists, { onDelete: "CASCADE" })
-    @JoinColumn({ name: 'ownerId' })
-    owner: User;
-  
-    @ApiProperty({ description: 'Owner ID (user ID)' })
-    @Column({ nullable: false })
-    ownerId: string;
+    user: User;
   
     @ApiHideProperty()
     @ManyToOne(() => Product, (product) => product.wishlists, {
       onDelete: "CASCADE",
       nullable: true
     })
-    @JoinColumn()
     product: Product;
   
     @ApiHideProperty()
@@ -36,7 +28,6 @@ import {
       onDelete: "CASCADE",
       nullable: true
     })
-    @JoinColumn()
     variant: Variant;
     
     @ApiProperty({ description: 'When this wishlist item was created' })

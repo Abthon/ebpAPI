@@ -1,22 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsUUID } from 'class-validator';
+import { IsOptional } from 'class-validator';
+import { Product } from '../../common/entities/product.entity';
+import { Variant } from '../../common/entities/variant.entity';
 
 export class UpdateWishlistDto {
-  @ApiProperty({
-    description: 'Product ID to change to',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-    required: false
-  })
+  @ApiProperty({ description: 'Product in the wishlist (if not a variant)', required: false })
   @IsOptional()
-  @IsUUID()
-  productId?: string;
+  product?: Product;
 
-  @ApiProperty({
-    description: 'Variant ID to change to',
-    example: '123e4567-e89b-12d3-a456-426614174000', 
-    required: false
-  })
+  @ApiProperty({ description: 'Variant in the wishlist (if not a regular product)', required: false })
   @IsOptional()
-  @IsUUID()
-  variantId?: string;
+  variant?: Variant;
 }

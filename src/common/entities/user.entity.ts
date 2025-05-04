@@ -1,7 +1,7 @@
 import { Column, Entity, OneToMany } from 'typeorm';
 import { CommonEntity } from './common.entity';
 import 'reflect-metadata';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
 import { Shop } from './shop.entity';
 import { Cart } from './cart.entity';
@@ -48,17 +48,11 @@ export class User extends CommonEntity {
     @OneToMany(() => Shop, (shop) => shop.user)
     shops: Shop[];
 
-    @ApiProperty({ 
-      description: 'Cart items owned by this user',
-      type: () => [Cart]  
-    })
-    @OneToMany(() => Cart, (cart) => cart.owner)
+    @ApiHideProperty()
+    @OneToMany(() => Cart, (cart) => cart.user)
     carts: Cart[];
 
-    @ApiProperty({ 
-        description: 'Wishlist items owned by this user',
-        type: () => [Wishlist]  // Use lazy loading with a function
-      })
-      @OneToMany(() => Wishlist, (wishlist) => wishlist.owner)
-      wishlists: Wishlist[];
+    @ApiHideProperty()
+    @OneToMany(() => Wishlist, (wishlist) => wishlist.user)
+    wishlists: Wishlist[];
 }

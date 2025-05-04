@@ -15,12 +15,7 @@ import { User } from "./user.entity";
 export class Cart extends CommonEntity {
   @ApiHideProperty()
   @ManyToOne(() => User, (user) => user.carts, { onDelete: "CASCADE" })
-  @JoinColumn({ name: 'ownerId' })
-  owner: User;
-
-  @ApiProperty({ description: 'Owner ID (user ID)' })
-  @Column({ nullable: false })
-  ownerId: string;
+  user: User;
 
   @ApiProperty({ description: 'Quantity of this item in the cart' })
   @Column({ default: 1 })
@@ -31,7 +26,6 @@ export class Cart extends CommonEntity {
     onDelete: "CASCADE",
     nullable: true
   })
-  @JoinColumn()
   product: Product;
   
   @ApiHideProperty()
@@ -39,7 +33,6 @@ export class Cart extends CommonEntity {
     onDelete: "CASCADE",
     nullable: true
   })
-  @JoinColumn()
   variant: Variant;
   
   @ApiProperty({ description: 'When this cart item was created' })

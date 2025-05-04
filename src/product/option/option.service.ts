@@ -26,7 +26,6 @@ export class OptionService {
     try {
       const { name, group: groupId } = createOptionDto;
       
-      // Find the group
       const group = await this.groupRepository.findOne({ 
         where: { id: groupId },
         relations: {
@@ -39,7 +38,6 @@ export class OptionService {
         throw new NotFoundException(`Group with ID ${groupId} not found`);
       }
       
-      // Check if an option with the same name already exists in this group
       if (group.options && group.options.length > 0) {
         const existingOption = group.options.find(option => 
           option.name.toLowerCase() === name.toLowerCase()
@@ -50,7 +48,6 @@ export class OptionService {
         }
       }
       
-      // Create option
       const option = this.optionRepository.create({
         name,
         group

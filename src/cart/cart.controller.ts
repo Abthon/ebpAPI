@@ -3,10 +3,9 @@ import { CartService } from './cart.service';
 import { CreateCartDto } from './dto/create-cart.dto';
 import { UpdateCartDto } from './dto/update-cart.dto';
 import { UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { FindAllQueryParams } from '../common/middlewares/api-features.dto';
+import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../common/middlewares/api-features.dto';
+import { ApiBearerAuth, ApiOperation, ApiTags, ApiParam, ApiQuery } from '@nestjs/swagger';
 
-@ApiTags('Cart')
 @Controller('cart')
 export class CartController {
   constructor(private readonly cartService: CartService) {}
@@ -24,8 +23,12 @@ export class CartController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.cartService.findOne(id);
+  @UseGuards(UserJwtAuthGuard)
+  findOne(
+    @Param('id') id: string,
+    @Query() queryParams: FindOneQueryParams
+  ) {
+    return this.cartService.findOne(id, queryParams);
   }
 
   @Patch(':id')
@@ -38,5 +41,11 @@ export class CartController {
   @UseGuards(UserJwtAuthGuard)
   remove(@Param('id') id: string) {
     return this.cartService.remove(id);
+  }
+
+  @Delete('user/:userId/clear')
+  @UseGuards(UserJwtAuthGuard)
+  clearCart(@Param('userId') userId: string) {
+    return this.cartService.clearCart(userId);
   }
 }

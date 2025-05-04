@@ -24,95 +24,90 @@ export class CartService {
 
   async addToCart(createCartDto: CreateCartDto): Promise<Cart> {
     try {
-      const { ownerId, productId, variantId, quantity = 1 } = createCartDto;
-
-      if (!productId && !variantId) {
-        throw new BadRequestException('Either productId or variantId must be provided');
-      }
-
-      if (productId && variantId) {
-        throw new BadRequestException('Cannot add both product and variant to cart at the same time');
-      }
-
-      let existingCartItem = null;
+      this.logger.log(`Adding item to cart`);
       
-      if (productId) {
-        existingCartItem = await this.cartRepository.findOne({
-          where: { ownerId, product: { id: productId }, variant: null }
-        });
-      } else if (variantId) {
-        existingCartItem = await this.cartRepository.findOne({
-          where: { ownerId, variant: { id: variantId }, product: null }
-        });
+      if ((!createCartDto.product && !createCartDto.variant) || 
+          (createCartDto.product && createCartDto.variant)) {
+        throw new BadRequestException('Either product or variant must be provided, but not both');
       }
 
-      if (existingCartItem) {
-        existingCartItem.quantity += quantity;
-        return this.cartRepository.save(existingCartItem);
+      if (createCartDto.variant) {        
+        const variantWithProduct = await this.variantRepository.findOne({
+          where: { id: createCartDto.variant.id },
+          relations: ['product']
+        });
+        
+        if (variantWithProduct?.product?.stock < createCartDto.quantity) {
+          throw new BadRequestException(`Not enough stock available for this variant`);
+        }
       }
 
-      const cartItem = this.cartRepository.create({
-        ownerId,
-        quantity
+      const existingItem = await this.cartRepository.findOne({
+        where: {
+          user: { id: createCartDto.user.id },
+          ...(createCartDto.product ? { product: { id: createCartDto.product.id } } : {}),
+          ...(createCartDto.variant ? { variant: { id: createCartDto.variant.id } } : {})
+        },
+        relations: ['product', 'variant', 'user']
       });
 
-      if (productId) {
-        const product = await this.productRepository.findOne({ where: { id: productId } });
-        if (!product) {
-          throw new NotFoundException(`Product with ID ${productId} not found`);
-        }
-        cartItem.product = product;
-      } else if (variantId) {
-        const variant = await this.variantRepository.findOne({ where: { id: variantId } });
-        if (!variant) {
-          throw new NotFoundException(`Variant with ID ${variantId} not found`);
-        }
-        cartItem.variant = variant;
+      if (existingItem) {
+        existingItem.quantity += createCartDto.quantity;
+        const updatedItem = await this.cartRepository.save(existingItem);
+        
+        this.logger.log('Cart item quantity updated successfully');
+        return updatedItem;
       }
 
-      return this.cartRepository.save(cartItem);
+      const newCartItem = this.cartRepository.create({
+        user: { id: createCartDto.user.id },
+        quantity: createCartDto.quantity,
+        ...(createCartDto.product ? { product: { id: createCartDto.product.id } } : {}),
+        ...(createCartDto.variant ? { variant: { id: createCartDto.variant.id } } : {})
+      });
+
+      const savedItem = await this.cartRepository.save(newCartItem);
+      
+      this.logger.log('Item added to cart successfully');
+      return savedItem;
     } catch (error) {
       this.logger.error('Failed to add item to cart', error);
       throw error;
     }
   }
 
-  async findAll(queryParams: FindAllQueryParams): Promise<{ data: Cart[]; count: number }> {
+  async findAll(queryParams: FindAllQueryParams): Promise<{ data: Cart[]; count: number; }> {
     try {
       const apiFeatures = new APIFeatures(
-        this.cartRepository.createQueryBuilder('cart')
-          .leftJoinAndSelect('cart.product', 'product')
-          .leftJoinAndSelect('cart.variant', 'variant')
-          .leftJoinAndSelect('variant.product', 'variantProduct'),
+        this.cartRepository,
         queryParams
-      )
-        .filter()
-        .sort()
-        .field()
-        .paginate();
+      );
 
       const result = await apiFeatures.getMany();
+      const data = result.data;
+      const count = result.pagination.totalItems;
       
-      return { 
-        data: result.data, 
-        count: result.pagination.totalItems 
-      };
+      this.logger.log('Cart items fetched successfully');
+      
+      return { data, count };
     } catch (error) {
       this.logger.error('Failed to fetch cart items', error);
       throw error;
     }
   }
 
-  async findOne(id: string): Promise<Cart> {
+  async findOne(id: string, queryParams: FindOneQueryParams): Promise<Cart> {
     try {
-      const cart = await this.cartRepository.findOne({ 
-        where: { id },
-        relations: ['product', 'variant', 'variant.product']
-      });
+      const cart = await new APIFeatures(
+        this.cartRepository,
+        queryParams
+      ).getOne(id);
       
       if (!cart) {
         throw new NotFoundException(`Cart item with ID ${id} not found`);
       }
+      
+      this.logger.log('Cart item fetched successfully');
       
       return cart;
     } catch (error) {
@@ -123,35 +118,76 @@ export class CartService {
 
   async update(id: string, updateCartDto: UpdateCartDto): Promise<Cart> {
     try {
-      const cartItem = await this.cartRepository.findOne({ where: { id } });
+      this.logger.log(`Updating cart item ${id}`);
       
-      if (!cartItem) {
-        throw new NotFoundException(`Cart item with ID ${id} not found`);
-      }
-
+      const cartItem = await this.findOne(id, {});
+      
       if (updateCartDto.quantity) {
+        if (updateCartDto.quantity > cartItem.quantity) {
+          if (cartItem.product) {
+            const product = await this.productRepository.findOne({
+              where: { id: cartItem.product.id }
+            });
+            
+            if (product && product.stock < updateCartDto.quantity) {
+              throw new BadRequestException(`Not enough stock available for this product`);
+            }
+          } else if (cartItem.variant) {
+            const variant = await this.variantRepository.findOne({
+              where: { id: cartItem.variant.id },
+              relations: ['product']
+            });
+            
+            if (variant?.product?.stock < updateCartDto.quantity) {
+              throw new BadRequestException(`Not enough stock available for this variant`);
+            }
+          }
+        }
+        
         cartItem.quantity = updateCartDto.quantity;
       }
-
-      return this.cartRepository.save(cartItem);
+      
+      const updatedCart = await this.cartRepository.save(cartItem);
+      
+      this.logger.log(`Cart item with ID ${id} updated successfully`);
+      
+      return updatedCart;
     } catch (error) {
-      this.logger.error(`Failed to update cart item ${id}`, error);
+      this.logger.error(`Failed to update cart item: ${error.message}`, error.stack);
       throw error;
     }
   }
 
   async remove(id: string): Promise<void> {
     try {
+      this.logger.log(`Removing cart item: ${id}`);
+      
       const result = await this.cartRepository.softDelete(id);
       
       if (result.affected === 0) {
         throw new NotFoundException(`Cart item with ID ${id} not found`);
       }
       
-      this.logger.log('Cart item deleted successfully');
+      this.logger.log(`Cart item with ID ${id} removed successfully`);
     } catch (error) {
-      this.logger.error(`Failed to delete cart item ${id}`, error);
+      this.logger.error(`Failed to remove cart item: ${error.message}`, error.stack);
       throw error;
     }
   }
+
+  async clearCart(userId: string): Promise<void> {
+    try {
+      this.logger.log(`Clearing cart for user: ${userId}`);
+      
+      const result = await this.cartRepository.softDelete({ 
+        user: { id: userId } 
+      });
+      
+      this.logger.log(`Cart cleared for user ${userId}, ${result.affected} items removed`);
+    } catch (error) {
+      this.logger.error(`Failed to clear cart: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
 }
