@@ -21,7 +21,7 @@ export class CreateCategoryDto {
 
   @ApiProperty({
     description: 'Category image URL',
-    example: 'https://example.com/images/electronics.jpg',
+    example: 'electronics.jpg',
     required: false
   })
   @IsOptional()

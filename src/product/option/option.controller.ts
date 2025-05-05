@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { OptionService } from './option.service';
-import { CreateOptionDto } from '../dto/create-option.dto';
-import { UpdateOptionDto } from '../dto/update-option.dto';
+import { CreateOptionDto } from '../_dto/create-option.dto';
+import { UpdateOptionDto } from '../_dto/update-option.dto';
 import { UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams } from '../../common/middlewares/api-features.dto';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
