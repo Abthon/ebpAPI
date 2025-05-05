@@ -3,6 +3,10 @@ import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
 
 export class CreateOptionDto {
 
+  @ApiProperty({
+    description: 'Group ID',
+    example: 'Red'
+  })
   @IsNotEmpty()
   @IsString()
   name: string;

@@ -3,13 +3,14 @@ import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Min } from 
 import { BackorderTypes } from 'src/common/entities/inventory.entity';
 
 export class CreateInventoryDto {
-  @ApiProperty({
-    description: 'Stock keeping unit',
-    example: 'RED-IPHONE-L'
-  })
-  @IsNotEmpty()
-  @IsString()
-  sku: string;
+
+  // @ApiProperty({
+  //   description: 'Stock keeping unit',
+  //   example: 'RED-IPHONE-L'
+  // })
+  // @IsNotEmpty()
+  // @IsString()
+  // sku: string;
 
   @ApiProperty({
     description: 'Available quantity',
@@ -29,7 +30,7 @@ export class CreateInventoryDto {
   @IsOptional()
   @IsNumber()
   @Min(0)
-  lowStockThreshold?: number;
+  lowStockThreshold: number;
 
   @ApiProperty({
     description: 'Backorder policy',
@@ -39,7 +40,7 @@ export class CreateInventoryDto {
   })
   @IsOptional()
   @IsEnum(BackorderTypes)
-  allowBackorder?: BackorderTypes;
+  allowBackorder: BackorderTypes;
 
   @ApiProperty({
     description: 'Quantity per unit',
@@ -49,7 +50,7 @@ export class CreateInventoryDto {
   @IsOptional()
   @IsNumber()
   @Min(0)
-  quantityPerUnit?: number;
+  quantityPerUnit: number;
 
   @ApiProperty({
     description: 'Weight per unit',
@@ -59,7 +60,7 @@ export class CreateInventoryDto {
   @IsOptional()
   @IsNumber()
   @Min(0)
-  unitWeight?: number;
+  unitWeight: number;
 
   @ApiProperty({
     description: 'Minimum order quantity allowed',
@@ -69,23 +70,23 @@ export class CreateInventoryDto {
   @IsOptional()
   @IsNumber()
   @Min(1)
-  allowedMinimumOrder?: number;
+  allowedMinimumOrder: number;
 
-  @ApiProperty({
-    description: 'Product ID (required if not associated with a variant)',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-    required: false
-  })
-  @IsOptional()
-  @IsUUID()
-  product?: string;
+  // @ApiProperty({
+  //   description: 'Product ID (required if not associated with a variant)',
+  //   example: '123e4567-e89b-12d3-a456-426614174000',
+  //   required: false
+  // })
+  // @IsOptional()
+  // @IsUUID()
+  // product?: string;
 
-  @ApiProperty({
-    description: 'Variant ID (required if not associated with a product directly)',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-    required: false
-  })
-  @IsOptional()
-  @IsUUID()
-  variant?: string;
+  // @ApiProperty({
+  //   description: 'Variant ID (required if not associated with a product directly)',
+  //   example: '123e4567-e89b-12d3-a456-426614174000',
+  //   required: false
+  // })
+  // @IsOptional()
+  // @IsUUID()
+  // variant?: string;
 }
