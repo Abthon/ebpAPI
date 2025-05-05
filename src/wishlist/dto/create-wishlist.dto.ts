@@ -1,19 +1,22 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional } from 'class-validator';
-import { User } from '../../common/entities/user.entity';
-import { Product } from '../../common/entities/product.entity';
-import { Variant } from '../../common/entities/variant.entity';
+import { IsNotEmpty, IsOptional, IsUUID } from 'class-validator';
+import { RequiredIfPropertyMissing } from 'src/common/validators/required-if.validator';
 
 export class CreateWishlistDto {
-  @ApiProperty({ description: 'User who owns this wishlist item' })
-  @IsNotEmpty()
-  user: User;
 
-  @ApiProperty({ description: 'Product in the wishlist (if not a variant)', required: false })
-  @IsOptional()
-  product?: Product;
+  @ApiProperty({ 
+    description: 'Product in the wishlist (if not a variant)', required: false,
+    example: '123e4567-e89b-12d3-a456-426614174000'
+  })
+  @RequiredIfPropertyMissing('variant')
+  @IsUUID()
+  product?: string;
 
-  @ApiProperty({ description: 'Variant in the wishlist (if not a regular product)', required: false })
-  @IsOptional()
-  variant?: Variant;
+  @ApiProperty({ 
+    description: 'Variant in the wishlist (if not a regular product)', required: false,
+    example: '123e4567-e89b-12d3-a456-426614174000'
+  })
+  @RequiredIfPropertyMissing('product')
+  @IsUUID()
+  variant?: string;
 }

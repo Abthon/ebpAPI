@@ -64,7 +64,7 @@ export class OptionService {
     }
   }
 
-  async findAll(queryParams: FindAllQueryParams): Promise<{ data: Option[]; count: number; }> {
+  async findAll(queryParams?: FindAllQueryParams): Promise<{ data: Option[]; count: number; }> {
     try {
       const apiFeatures = new APIFeatures(
         this.optionRepository.createQueryBuilder('option')
@@ -90,7 +90,7 @@ export class OptionService {
     }
   }
 
-  async findOne(id: string, queryParams: FindOneQueryParams): Promise<Option> {
+  async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Option> {
     try {
       const apiFeatures = new APIFeatures(
         this.optionRepository.createQueryBuilder('option')

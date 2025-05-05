@@ -4,17 +4,13 @@ import { CreateCartDto } from './dto/create-cart.dto';
 import { UpdateCartDto } from './dto/update-cart.dto';
 import { UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../common/middlewares/api-features.dto';
-import { ApiBearerAuth, ApiOperation, ApiTags, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { CurrentUser } from 'src/common/decorators/get-user-decorator';
+import { TokenPayload } from 'src/common/constants';
 
 @Controller('cart')
 export class CartController {
   constructor(private readonly cartService: CartService) {}
 
-  @Post()
-  @UseGuards(UserJwtAuthGuard)
-  create(@Body() createCartDto: CreateCartDto) {
-    return this.cartService.addToCart(createCartDto);
-  }
 
   @Get()
   @UseGuards(UserJwtAuthGuard)
@@ -31,10 +27,28 @@ export class CartController {
     return this.cartService.findOne(id, queryParams);
   }
 
+  @Post()
+  @UseGuards(UserJwtAuthGuard)
+  create(
+    @CurrentUser() user: TokenPayload,
+    @Body() createCartDto: CreateCartDto) {
+    return this.cartService.addToCart(user.id,createCartDto);
+  }
+
   @Patch(':id')
   @UseGuards(UserJwtAuthGuard)
-  update(@Param('id') id: string, @Body() updateCartDto: UpdateCartDto) {
-    return this.cartService.update(id, updateCartDto);
+  update(
+    @CurrentUser() user: TokenPayload,
+    @Param('id') id: string, @Body() updateCartDto: UpdateCartDto) {
+    return this.cartService.update(user.id,id, updateCartDto);
+  }
+
+  @Delete('clear')
+  @UseGuards(UserJwtAuthGuard)
+  clearCart(
+    @CurrentUser() user: TokenPayload,
+  ) {
+    return this.cartService.clearCart(user.id);
   }
 
   @Delete(':id')
@@ -43,9 +57,4 @@ export class CartController {
     return this.cartService.remove(id);
   }
 
-  @Delete('user/:userId/clear')
-  @UseGuards(UserJwtAuthGuard)
-  clearCart(@Param('userId') userId: string) {
-    return this.cartService.clearCart(userId);
-  }
 }

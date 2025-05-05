@@ -22,18 +22,19 @@ export class CartService {
     private readonly logger: LoggerService,
   ) {}
 
-  async addToCart(createCartDto: CreateCartDto): Promise<Cart> {
+  async addToCart(userId: string, createCartDto: CreateCartDto): Promise<Cart> {
     try {
       this.logger.log(`Adding item to cart`);
-      
+      // TODO: remove handled by decorator 
       if ((!createCartDto.product && !createCartDto.variant) || 
           (createCartDto.product && createCartDto.variant)) {
         throw new BadRequestException('Either product or variant must be provided, but not both');
       }
 
-      if (createCartDto.variant) {        
+      if (createCartDto?.variant) {    
+        // TODO: should use variant inventory 
         const variantWithProduct = await this.variantRepository.findOne({
-          where: { id: createCartDto.variant.id },
+          where: { id: createCartDto.variant },
           relations: ['product']
         });
         
@@ -44,9 +45,9 @@ export class CartService {
 
       const existingItem = await this.cartRepository.findOne({
         where: {
-          user: { id: createCartDto.user.id },
-          ...(createCartDto.product ? { product: { id: createCartDto.product.id } } : {}),
-          ...(createCartDto.variant ? { variant: { id: createCartDto.variant.id } } : {})
+          user: { id: userId },
+          ...(createCartDto.product ? { product: { id: createCartDto.product } } : {}),
+          ...(createCartDto.variant ? { variant: { id: createCartDto.variant } } : {})
         },
         relations: ['product', 'variant', 'user']
       });
@@ -60,10 +61,10 @@ export class CartService {
       }
 
       const newCartItem = this.cartRepository.create({
-        user: { id: createCartDto.user.id },
+        user: { id: userId },
         quantity: createCartDto.quantity,
-        ...(createCartDto.product ? { product: { id: createCartDto.product.id } } : {}),
-        ...(createCartDto.variant ? { variant: { id: createCartDto.variant.id } } : {})
+        ...(createCartDto.product ? { product: { id: createCartDto.product } } : {}),
+        ...(createCartDto.variant ? { variant: { id: createCartDto.variant } } : {})
       });
 
       const savedItem = await this.cartRepository.save(newCartItem);
@@ -76,7 +77,7 @@ export class CartService {
     }
   }
 
-  async findAll(queryParams: FindAllQueryParams): Promise<{ data: Cart[]; count: number; }> {
+  async findAll(queryParams?: FindAllQueryParams): Promise<{ data: Cart[]; count: number; }> {
     try {
       const apiFeatures = new APIFeatures(
         this.cartRepository,
@@ -96,7 +97,7 @@ export class CartService {
     }
   }
 
-  async findOne(id: string, queryParams: FindOneQueryParams): Promise<Cart> {
+  async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Cart> {
     try {
       const cart = await new APIFeatures(
         this.cartRepository,
@@ -116,13 +117,13 @@ export class CartService {
     }
   }
 
-  async update(id: string, updateCartDto: UpdateCartDto): Promise<Cart> {
+  async update(userId: string, id: string, updateCartDto: UpdateCartDto): Promise<Cart> {
     try {
       this.logger.log(`Updating cart item ${id}`);
       
-      const cartItem = await this.findOne(id, {});
+      const cartItem = await this.findOne(id, {filters:`user:=${userId}`});
       
-      if (updateCartDto.quantity) {
+      // if (updateCartDto.quantity) {
         if (updateCartDto.quantity > cartItem.quantity) {
           if (cartItem.product) {
             const product = await this.productRepository.findOne({
@@ -145,7 +146,7 @@ export class CartService {
         }
         
         cartItem.quantity = updateCartDto.quantity;
-      }
+      // }
       
       const updatedCart = await this.cartRepository.save(cartItem);
       
@@ -178,12 +179,9 @@ export class CartService {
   async clearCart(userId: string): Promise<void> {
     try {
       this.logger.log(`Clearing cart for user: ${userId}`);
-      
-      const result = await this.cartRepository.softDelete({ 
-        user: { id: userId } 
-      });
-      
-      this.logger.log(`Cart cleared for user ${userId}, ${result.affected} items removed`);
+      const carts = await this.findAll({filters:`user:=${userId}`, take: '0'});
+      await this.cartRepository.remove(carts.data);
+      this.logger.log(`Cart cleared for user ${userId}, ${carts.count} items removed`);
     } catch (error) {
       this.logger.error(`Failed to clear cart: ${error.message}`, error.stack);
       throw error;

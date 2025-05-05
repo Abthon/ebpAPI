@@ -84,7 +84,7 @@ export class CombinationService {
     }
   }
 
-  async findAll(queryParams: FindAllQueryParams): Promise<{ data: Combination[]; count: number; }> {
+  async findAll(queryParams?: FindAllQueryParams): Promise<{ data: Combination[]; count: number; }> {
     try {
       const apiFeatures = new APIFeatures(
         this.combinationRepository.createQueryBuilder('combination')
@@ -112,7 +112,7 @@ export class CombinationService {
     }
   }
 
-  async findOne(id: string, queryParams: FindOneQueryParams): Promise<Combination> {
+  async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Combination> {
     try {
       const apiFeatures = new APIFeatures(
         this.combinationRepository.createQueryBuilder('combination')

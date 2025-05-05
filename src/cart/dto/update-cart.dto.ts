@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional, Min } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, Min } from 'class-validator';
 
 export class UpdateCartDto {
   @ApiProperty({ description: 'Quantity of this item in the cart', required: false })
-  @IsOptional()
+  @IsNotEmpty()
   @IsNumber()
   @Min(1)
   quantity?: number;

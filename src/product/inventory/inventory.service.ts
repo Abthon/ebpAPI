@@ -85,7 +85,7 @@ export class InventoryService {
     }
   }
 
-  async findAll(queryParams: FindAllQueryParams): Promise<{ data: Inventory[]; count: number; }> {
+  async findAll(queryParams?: FindAllQueryParams): Promise<{ data: Inventory[]; count: number; }> {
     try {
       const apiFeatures = new APIFeatures(
         this.inventoryRepository.createQueryBuilder('inventory')
@@ -112,7 +112,7 @@ export class InventoryService {
     }
   }
 
-  async findOne(id: string, queryParams: FindOneQueryParams): Promise<Inventory> {
+  async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Inventory> {
     try {
       const apiFeatures = new APIFeatures(
         this.inventoryRepository.createQueryBuilder('inventory')

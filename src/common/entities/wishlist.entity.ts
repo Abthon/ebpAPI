@@ -2,7 +2,9 @@
 import {
     Entity,
     ManyToOne,
-    CreateDateColumn
+    CreateDateColumn,
+    Index,
+    Unique
   } from "typeorm";
   import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
   import { CommonEntity } from './common.entity';
@@ -10,6 +12,8 @@ import {
   import { Variant } from "./variant.entity";
   import { User } from "./user.entity";
   
+@Unique(['user', 'product'])
+@Unique(['user', 'variant'])
   @Entity()
   export class Wishlist extends CommonEntity {
     @ApiHideProperty()
@@ -29,8 +33,5 @@ import {
       nullable: true
     })
     variant: Variant;
-    
-    @ApiProperty({ description: 'When this wishlist item was created' })
-    @CreateDateColumn()
-    createdAt: Date;
+
   }

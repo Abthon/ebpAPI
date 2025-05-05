@@ -2,9 +2,10 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } f
 import { WishlistService } from './wishlist.service';
 import { CreateWishlistDto } from './dto/create-wishlist.dto';
 import { UpdateWishlistDto } from './dto/update-wishlist.dto';
-import { UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
+import { AdminJwtAuthGuard, UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../common/middlewares/api-features.dto';
-import { ApiBearerAuth, ApiOperation, ApiTags, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { TokenPayload } from 'src/common/constants';
+import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 
 @Controller('wishlist')
 export class WishlistController {
@@ -12,18 +13,20 @@ export class WishlistController {
 
   @Post()
   @UseGuards(UserJwtAuthGuard)
-  create(@Body() createWishlistDto: CreateWishlistDto) {
-    return this.wishlistService.addToWishlist(createWishlistDto);
+  create(
+    @CurrentUser() user: TokenPayload,
+    @Body() createWishlistDto: CreateWishlistDto) {
+    return this.wishlistService.addToWishlist(user.id, createWishlistDto);
   }
 
   @Get()
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(AdminJwtAuthGuard)
   findAll(@Query() queryParams: FindAllQueryParams) {
     return this.wishlistService.findAll(queryParams);
   }
 
   @Get(':id')
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(AdminJwtAuthGuard)
   findOne(
     @Param('id') id: string,
     @Query() queryParams: FindOneQueryParams
@@ -31,36 +34,37 @@ export class WishlistController {
     return this.wishlistService.findOne(id, queryParams);
   }
 
-  @Patch(':id')
+  // @Patch(':id')
+  // @UseGuards(UserJwtAuthGuard)
+  // update(@Param('id') id: string, @Body() updateWishlistDto: UpdateWishlistDto) {
+  //   return this.wishlistService.update(id, updateWishlistDto);
+  // }
+
+  // TODO: Check user for ownership as a decorator
+  @Post(':id/move-to-cart')
   @UseGuards(UserJwtAuthGuard)
-  update(@Param('id') id: string, @Body() updateWishlistDto: UpdateWishlistDto) {
-    return this.wishlistService.update(id, updateWishlistDto);
+  moveToCart(
+    @CurrentUser() user: TokenPayload,
+    @Param('id') id: string,
+    @Query('quantity') quantity?: number,
+  ) {
+    return this.wishlistService.moveToCart(user.id,id, quantity);
   }
 
   @Delete(':id')
   @UseGuards(UserJwtAuthGuard)
-  @ApiOperation({ summary: 'Remove wishlist item' })
-  remove(@Param('id') id: string) {
-    return this.wishlistService.remove(id);
-  }
-
-  @Delete('user/:userId/clear')
-  @UseGuards(UserJwtAuthGuard)
-  @ApiOperation({ summary: 'Clear user wishlist' })
-  @ApiParam({ name: 'userId', description: 'User ID' })
-  clearWishlist(@Param('userId') userId: string) {
-    return this.wishlistService.clearWishlist(userId);
-  }
-
-  @Post(':id/move-to-cart')
-  @UseGuards(UserJwtAuthGuard)
-  @ApiOperation({ summary: 'Move wishlist item to cart' })
-  @ApiParam({ name: 'id', description: 'Wishlist item ID' })
-  @ApiQuery({ name: 'quantity', required: false, description: 'Quantity to add to cart (default: 1)' })
-  moveToCart(
+  remove(
+  @CurrentUser() user: TokenPayload,
     @Param('id') id: string,
-    @Query('quantity') quantity?: number
   ) {
-    return this.wishlistService.moveToCart(id, quantity);
+    return this.wishlistService.remove(user.id,id);
+  }
+
+  @Delete('clear')
+  @UseGuards(UserJwtAuthGuard)
+  clearWishlist(
+    @CurrentUser() user: TokenPayload
+  ) {
+    return this.wishlistService.clearWishlist(user.id);
   }
 }

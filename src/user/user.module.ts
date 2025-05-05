@@ -5,11 +5,15 @@ import { User } from 'src/common/entities/user.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ShopService } from 'src/shop/shop.service';
 import { ShopModule } from 'src/shop/shop.module';
+import { CartModule } from 'src/cart/cart.module';
+import { WishlistModule } from 'src/wishlist/wishlist.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User])
     ,ShopModule  
+    ,CartModule
+    ,WishlistModule
   ],
   controllers: [UserController],
   providers: [UserService],
