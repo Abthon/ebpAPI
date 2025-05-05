@@ -3,6 +3,7 @@ import {
   Column,
   OneToOne,
   JoinColumn,
+  Generated,
 } from "typeorm";
 import { ApiProperty } from '@nestjs/swagger';
 import { CommonEntity } from './common.entity';
@@ -17,8 +18,10 @@ export enum BackorderTypes {
 
 @Entity()
 export class Inventory extends CommonEntity {
+  
   @ApiProperty({ description: 'Stock keeping unit' })
   @Column({ unique: true })
+  @Generated('uuid')
   sku: string;
 
   @ApiProperty({ description: 'Available quantity' })

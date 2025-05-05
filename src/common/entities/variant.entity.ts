@@ -16,9 +16,6 @@ import { Wishlist } from "./wishlist.entity";
 
 @Entity()
 export class Variant extends CommonEntity {
-  @ApiHideProperty()
-  @ManyToOne(() => Product, (product) => product.variants)
-  product: Product;
 
   @ApiProperty({ description: 'Variant price' })
   @Column({
@@ -37,15 +34,11 @@ export class Variant extends CommonEntity {
   })
   discountPrice: number;
 
-  @ApiProperty({ description: 'Variant image path' })
-  @Column({ nullable: true })
-  image: string;
-
-  @ApiHideProperty()
+  @ApiProperty()
   @OneToOne(() => Inventory, inventory => inventory.variant, { cascade: true })
   inventory: Inventory;
 
-  @ApiHideProperty()
+  @ApiProperty()
   @OneToMany(() => Combination, (combination) => combination.variant, { cascade: true })
   combinations: Combination[];
 
@@ -56,4 +49,9 @@ export class Variant extends CommonEntity {
   @ApiHideProperty()
   @OneToMany(() => Wishlist, (wishlist) => wishlist.variant)
   wishlists: Wishlist[];
+
+  @ApiHideProperty()
+  @ManyToOne(() => Product, (product) => product.variants, {onDelete: 'CASCADE'})
+  product: Product;
+
 }
