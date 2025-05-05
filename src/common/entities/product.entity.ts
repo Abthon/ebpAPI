@@ -84,6 +84,10 @@ export class Product extends CommonEntity {
     default: ProductStatus.PENDING,
   })
   status: ProductStatus;
+
+  @ApiProperty()
+  @Column({ default: false })
+  isFeatured: boolean;
   
   @ApiProperty()
   @Column({
