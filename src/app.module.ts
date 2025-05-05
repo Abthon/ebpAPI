@@ -21,6 +21,7 @@ import { CombinationModule } from './product/combination/combination.module';
 import { InventoryModule } from './product/inventory/inventory.module';
 import { CartModule } from './cart/cart.module';
 import { WishlistModule } from './wishlist/wishlist.module';
+import { VariantModule } from './product/variant/variant.module';
 
 
 @Module({
@@ -48,7 +49,8 @@ import { WishlistModule } from './wishlist/wishlist.module';
     CombinationModule,
     InventoryModule,
     CartModule,
-    WishlistModule
+    WishlistModule,
+    VariantModule,
   ],
   controllers: [AppController],
   providers: [AppService,    {
