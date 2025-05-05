@@ -10,7 +10,7 @@ export class BaseOtpDto {
 
   @ApiProperty({
     description: 'OTP',
-    example: '123456',
+    example: '426189',
   })
   @IsString()
   otp: string;

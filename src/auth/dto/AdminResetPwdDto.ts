@@ -32,7 +32,7 @@ export class AdminResetPwdDto {
   
     @ApiProperty({
       description: 'The OTP sent to the user\'s email.',
-      example: '123456',
+      example: '426189',
     })
     @IsNotEmpty()
     @IsString()
