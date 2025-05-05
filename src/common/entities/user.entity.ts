@@ -48,11 +48,11 @@ export class User extends CommonEntity {
     @OneToMany(() => Shop, (shop) => shop.user)
     shops: Shop[];
 
-    @ApiHideProperty()
+    @ApiProperty({ type: () => Cart })
     @OneToMany(() => Cart, (cart) => cart.user)
     carts: Cart[];
 
-    @ApiHideProperty()
+        @ApiProperty({ type: () => Wishlist })    
     @OneToMany(() => Wishlist, (wishlist) => wishlist.user)
     wishlists: Wishlist[];
 }

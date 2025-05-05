@@ -13,7 +13,7 @@ import { User } from "./user.entity";
 
 @Entity()
 export class Cart extends CommonEntity {
-  @ApiHideProperty()
+  @ApiProperty({ type: () => User })
   @ManyToOne(() => User, (user) => user.carts, { onDelete: "CASCADE" })
   user: User;
 
@@ -21,22 +21,19 @@ export class Cart extends CommonEntity {
   @Column({ default: 1 })
   quantity: number;
   
-  @ApiHideProperty()
+  @ApiProperty({ type: () => Product })
   @ManyToOne(() => Product, (product) => product.carts, {
     onDelete: "CASCADE",
     nullable: true
   })
   product: Product;
   
-  @ApiHideProperty()
+  @ApiProperty({ type: () => Variant })
   @ManyToOne(() => Variant, (variant) => variant.carts, {
     onDelete: "CASCADE",
     nullable: true
   })
   variant: Variant;
   
-  @ApiProperty({ description: 'When this cart item was created' })
-  @CreateDateColumn()
-  createdAt: Date;
 }
 

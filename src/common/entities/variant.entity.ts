@@ -34,23 +34,24 @@ export class Variant extends CommonEntity {
   })
   discountPrice: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: () => Inventory })
   @OneToOne(() => Inventory, inventory => inventory.variant, { cascade: true })
   inventory: Inventory;
 
-  @ApiProperty()
+  @ApiProperty({ type: () => Combination })
   @OneToMany(() => Combination, (combination) => combination.variant, { cascade: true })
   combinations: Combination[];
 
-  @ApiHideProperty()
+  @ApiProperty({ type: () => Product })
+
   @OneToMany(() => Cart, (cart) => cart.variant)
   carts: Cart[];
 
-  @ApiHideProperty()
+  @ApiProperty({ type: () => Wishlist })
   @OneToMany(() => Wishlist, (wishlist) => wishlist.variant)
   wishlists: Wishlist[];
 
-  @ApiHideProperty()
+  @ApiProperty({ type: () => Product })
   @ManyToOne(() => Product, (product) => product.variants, {onDelete: 'CASCADE'})
   product: Product;
 

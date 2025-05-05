@@ -16,18 +16,19 @@ import {
 @Unique(['user', 'variant'])
   @Entity()
   export class Wishlist extends CommonEntity {
-    @ApiHideProperty()
+
+    @ApiProperty({ type: () => User })
     @ManyToOne(() => User, (user) => user.wishlists, { onDelete: "CASCADE" })
     user: User;
   
-    @ApiHideProperty()
+    @ApiProperty({ type: () => Product })
     @ManyToOne(() => Product, (product) => product.wishlists, {
       onDelete: "CASCADE",
       nullable: true
     })
     product: Product;
   
-    @ApiHideProperty()
+    @ApiProperty({ type: () => Variant })
     @ManyToOne(() => Variant, (variant) => variant.wishlists, {
       onDelete: "CASCADE",
       nullable: true
