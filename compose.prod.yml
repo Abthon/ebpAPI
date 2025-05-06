@@ -12,6 +12,7 @@ services:
 volumes:
   prod_db_data:
   prod_node_modules:
+  prod_neo4j_data:
 
 
 networks:

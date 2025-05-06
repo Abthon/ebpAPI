@@ -1,0 +1,49 @@
+import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import neo4j, { Driver, Session, Result } from 'neo4j-driver';
+import { LoggerService } from 'src/logger/logger.service';
+
+@Injectable()
+export class Neo4jService implements OnModuleInit, OnModuleDestroy {
+  
+  private driver: Driver;
+  
+  constructor(
+      private readonly logger: LoggerService,
+      private configService: ConfigService
+    ){
+    
+    this.driver = neo4j.driver(this.configService.getOrThrow<string>("NEO4J_URI"),
+      neo4j.auth.basic(
+        this.configService.getOrThrow<string>("NEO4J_USER"),
+        this.configService.getOrThrow<string>('NEO4J_PASSWORD')
+      )
+    );
+  }
+
+  onModuleInit() {
+    this.logger.log('Neo4j driver initialized');
+  }
+
+  onModuleDestroy() {
+    return this.driver.close();
+  }
+
+  private getSession(): Session {
+    return this.driver.session();
+  }
+
+  async runQuery(cypher: string, params: Record<string, any> = {}): Promise<Result> {
+    const session = this.getSession();
+
+    try {
+      const result = await session.run(cypher, params);
+      return result;
+    } catch (error) {
+      console.error('Error running Cypher query:', error);
+      throw new Error('Failed to execute Cypher query');
+    } finally {
+      await session.close(); // Always close the session after the query
+    }
+  }
+}
