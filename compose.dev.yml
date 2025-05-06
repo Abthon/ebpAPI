@@ -13,10 +13,16 @@ services:
     extends:
       file: ./compose.base.yml
       service: phpmyadmin
+      
+  neo4j:
+    extends:
+      file: ./compose.base.yml
+      service: neo4j
 
 volumes:
   dev_db_data:
   dev_node_modules:
+  dev_neo4j_data:
 
 networks:
   dev_default:

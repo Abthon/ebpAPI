@@ -41,6 +41,7 @@
     "multer": "1.4.5-lts.2",
     "mysql2": "^3.14.0",
     "nanoid": "^3.3.11",
+    "neo4j-driver": "^5.28.1",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
     "reflect-metadata": "^0.2.0",

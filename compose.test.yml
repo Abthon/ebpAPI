@@ -18,6 +18,7 @@ services:
 volumes:
   test_db_data:
   test_node_modules:
+  test_neo4j_data:
 
 
 networks:
