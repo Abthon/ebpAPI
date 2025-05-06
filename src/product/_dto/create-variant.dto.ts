@@ -1,9 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Min, ValidateNested } from 'class-validator';
-import { CreateCombinationDto } from './create-combination.dto';
+import { IsNotEmpty, IsNotEmptyObject, IsNumber, IsOptional, IsString, IsUUID, Min, ValidateNested } from 'class-validator';
+import { CreateInventoryDto } from './create-inventory.dto';
 
 export class CreateVariantDto {
+
   @ApiProperty({
     description: 'Variant price',
     example: 999.99
@@ -23,22 +24,22 @@ export class CreateVariantDto {
   @Min(0)
   discountPrice?: number;
 
+
   @ApiProperty({
-    description: 'Variant image URL',
-    example: 'https://example.com/images/red-iphone-13-pro.jpg',
+    description: 'Product ID (required if not associated with a variant)',
+    example: '123e4567-e89b-12d3-a456-426614174000',
     required: false
   })
-  @IsOptional()
-  @IsString()
-  image?: string;
+  @IsNotEmpty()
+  @IsUUID()
+  product: string;
 
   @ApiProperty({
     description: 'Option combinations for this variant',
-    type: [CreateCombinationDto],
-    example: [{ option: '123e4567-e89b-12d3-a456-426614174000' }]
+    type: CreateInventoryDto,
   })
-  @IsArray()
+  @IsNotEmptyObject()
   @ValidateNested({ each: true })
-  @Type(() => CreateCombinationDto)
-  combinations?: CreateCombinationDto[];
+  @Type(() => CreateInventoryDto)
+  inventory: CreateInventoryDto;
 }

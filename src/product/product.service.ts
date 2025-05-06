@@ -2,15 +2,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Product } from '../common/entities/product.entity';
-import { Group } from '../common/entities/group.entity';
-import { Option } from '../common/entities/option.entity';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
+import { CreateProductDto } from './_dto/create-product.dto';
+import { UpdateProductDto } from './_dto/update-product.dto';
 import { LoggerService } from '../logger/logger.service';
 import { FindAllQueryParams, FindOneQueryParams } from '../common/middlewares/api-features.dto';
 import { APIFeatures } from '../common/middlewares/api-features';
 import { Variant } from 'src/common/entities/variant.entity';
-import { CreateVariantDto } from './dto/create-variant.dto';
 import { ProductPicture } from 'src/common/entities/product_picture.entity';
 import { FileDraft } from 'src/common/entities/file_draft.entity';
 

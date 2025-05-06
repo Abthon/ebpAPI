@@ -1,10 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsArray, IsEnum, IsNotEmpty, IsNotEmptyObject, IsNumber, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 import { ProductType } from 'src/common/entities/product.entity';
 import { TagDto } from './create-tag.dto';
 import { Type } from 'class-transformer';
 import { CreateGroupDto } from './create-group.dto';
 import { ValidateNested } from 'class-validator';
+import { CreateInventoryDto } from './create-inventory.dto';
 
 export class CreateProductDto {
   @ApiProperty({
@@ -76,9 +77,9 @@ export class CreateProductDto {
     example: '123e4567-e89b-12d3-a456-426614174000',
     required: false
   })
-  @IsOptional()
+  @IsNotEmpty()
   @IsUUID()
-  category?: string;
+  category: string;
 
   @ApiProperty({
     description: 'Shop ID',
@@ -102,7 +103,7 @@ export class CreateProductDto {
 
   @ApiProperty({
     description: 'Product image URL',
-    example: 'https://example.com/images/iphone-13-pro.jpg',
+    example: 'iphone-13-pro.jpg',
     required: false
   })
   @IsOptional()
@@ -159,5 +160,14 @@ export class CreateProductDto {
   @ValidateNested({ each: true })
   @Type(() => CreateGroupDto)
   groups?: CreateGroupDto[];
+
+  @ApiProperty({
+    description: 'Option combinations for this variant',
+    type: CreateInventoryDto,
+  })
+  @IsNotEmptyObject()
+  @ValidateNested({ each: true })
+  @Type(() => CreateInventoryDto)
+  inventory?: CreateInventoryDto;
 
 }

@@ -12,12 +12,10 @@ export class UserLoginDto {
     @IsNotEmpty()
     @IsValidPhoneNumber()
     phoneNumber: string;
-    // @ReferenceFieldFromDto(PhoneDto)
-    // phoneNumber: string;
 
     @ApiProperty({
       description: 'OTP',
-      example: '123456',
+      example: '426189',
     })
     @IsString()
     otp: string;

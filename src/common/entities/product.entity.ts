@@ -4,6 +4,7 @@ import {
   JoinColumn,
   ManyToOne,
   OneToMany,
+  OneToOne,
 } from 'typeorm';
 import { CommonEntity } from './common.entity';
 import { ApiProperty } from '@nestjs/swagger';
@@ -15,6 +16,9 @@ import { Warranty } from './warranty.entity';
 import { Group } from './group.entity';
 import { Variant } from './variant.entity';
 import { ProductPicture } from './product_picture.entity';
+import { Inventory } from './inventory.entity';
+import { Cart } from './cart.entity';
+import { Wishlist } from './wishlist.entity';
 
 export enum ProductType {
   SIMPLE = 'simple',
@@ -80,6 +84,10 @@ export class Product extends CommonEntity {
     default: ProductStatus.PENDING,
   })
   status: ProductStatus;
+
+  @ApiProperty()
+  @Column({ default: false })
+  isFeatured: boolean;
   
   @ApiProperty()
   @Column({
@@ -134,4 +142,28 @@ export class Product extends CommonEntity {
   })
   @OneToMany(() => Variant, (variant) => variant.product, { cascade: true })
   variants: Variant[];
+
+  @ApiProperty({ 
+    description: 'Product inventory information',
+    type: () => Inventory
+  })
+  @OneToOne(() => Inventory, inventory => inventory.product, { 
+    nullable: true,
+    cascade: true 
+  })
+  inventory: Inventory;
+
+  @ApiProperty({ 
+    description: 'Cart items containing this product',
+    type: () => [Cart] 
+  })
+  @OneToMany(() => Cart, (cart) => cart.product)
+  carts: Cart[];
+
+  @ApiProperty({ 
+    description: 'Wishlist items containing this product',
+    type: () => [Wishlist]  
+  })
+  @OneToMany(() => Wishlist, (wishlist) => wishlist.product)
+  wishlists: Wishlist[];
 } 

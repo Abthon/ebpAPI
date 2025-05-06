@@ -11,15 +11,11 @@ import { CommonEntity } from './common.entity';
 import { Product } from "./product.entity";
 import { Inventory } from "./inventory.entity";
 import { Combination } from "./combination.entity";
+import { Cart } from "./cart.entity";
+import { Wishlist } from "./wishlist.entity";
 
 @Entity()
 export class Variant extends CommonEntity {
-  @ApiProperty({ 
-    description: 'The product this variant belongs to',
-    type: () => Product 
-  })
-  @ManyToOne(() => Product, (product) => product.variants)
-  product: Product;
 
   @ApiProperty({ description: 'Variant price' })
   @Column({
@@ -38,22 +34,25 @@ export class Variant extends CommonEntity {
   })
   discountPrice: number;
 
-  @ApiProperty({ description: 'Variant image path' })
-  @Column({ nullable: true })
-  image: string;
-
-  @ApiProperty({ 
-    description: 'Variant inventory information',
-    type: () => Inventory
-  })
-  @OneToOne(() => Inventory)
-  @JoinColumn()
+  @ApiProperty({ type: () => Inventory })
+  @OneToOne(() => Inventory, inventory => inventory.variant, { cascade: true })
   inventory: Inventory;
 
-  @ApiProperty({ 
-    description: 'Combinations of options that make up this variant',
-    type: () => [Combination]
-  })
+  @ApiProperty({ type: () => Combination })
   @OneToMany(() => Combination, (combination) => combination.variant, { cascade: true })
   combinations: Combination[];
+
+  @ApiProperty({ type: () => Product })
+
+  @OneToMany(() => Cart, (cart) => cart.variant)
+  carts: Cart[];
+
+  @ApiProperty({ type: () => Wishlist })
+  @OneToMany(() => Wishlist, (wishlist) => wishlist.variant)
+  wishlists: Wishlist[];
+
+  @ApiProperty({ type: () => Product })
+  @ManyToOne(() => Product, (product) => product.variants, {onDelete: 'CASCADE'})
+  product: Product;
+
 }

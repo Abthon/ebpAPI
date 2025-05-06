@@ -3,8 +3,9 @@ import { CommonEntity } from './common.entity';
 import 'reflect-metadata';
 import { ApiProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
-import { ShopService } from 'src/shop/shop.service';
 import { Shop } from './shop.entity';
+import { Cart } from './cart.entity';
+import { Wishlist } from './wishlist.entity';
 
 @Entity()
 export class User extends CommonEntity {
@@ -47,4 +48,11 @@ export class User extends CommonEntity {
     @OneToMany(() => Shop, (shop) => shop.user)
     shops: Shop[];
 
+    @ApiProperty({ type: () => Cart })
+    @OneToMany(() => Cart, (cart) => cart.user)
+    carts: Cart[];
+
+        @ApiProperty({ type: () => Wishlist })    
+    @OneToMany(() => Wishlist, (wishlist) => wishlist.user)
+    wishlists: Wishlist[];
 }

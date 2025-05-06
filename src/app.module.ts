@@ -16,6 +16,12 @@ import { ProductModule } from './product/product.module';
 import { CategoryModule } from './category/category.module';
 import { AnnouncementModule } from './announcement/announcement.module';
 import { FileDraftModule } from './file_draft/file_draft.module';
+import { OptionModule } from './product/option/option.module';
+import { CombinationModule } from './product/combination/combination.module';
+import { InventoryModule } from './product/inventory/inventory.module';
+import { CartModule } from './cart/cart.module';
+import { WishlistModule } from './wishlist/wishlist.module';
+import { VariantModule } from './product/variant/variant.module';
 
 
 @Module({
@@ -39,6 +45,12 @@ import { FileDraftModule } from './file_draft/file_draft.module';
     CategoryModule,
     AnnouncementModule,
     FileDraftModule,
+    OptionModule,
+    CombinationModule,
+    InventoryModule,
+    CartModule,
+    WishlistModule,
+    VariantModule,
   ],
   controllers: [AppController],
   providers: [AppService,    {

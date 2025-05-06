@@ -8,12 +8,16 @@ import { TokenPayload } from 'src/common/constants';
 import { AdminJwtAuthGuard, UserJwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
 import { ShopService } from 'src/shop/shop.service';
 import { AuthEnforcedQueryParams } from 'src/common/decorators/auth-enforced-query-decorator';
+import { CartService } from 'src/cart/cart.service';
+import { WishlistService } from 'src/wishlist/wishlist.service';
 
 @Controller('user')
 export class UserController {
   constructor(
     private readonly userService: UserService,
-    private readonly shopService: ShopService
+    private readonly shopService: ShopService,
+    private readonly cartService: CartService,
+    private readonly wishlistService: WishlistService,
   
   ) {}
   
@@ -35,6 +39,27 @@ export class UserController {
     @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
   ) {
     return this.shopService.findAll(queryParams);
+  }
+
+  @ApiFindAllQueryParams()
+  @Get('me/carts')
+  @UseGuards(UserJwtAuthGuard)
+  async findMyCarts(
+    @CurrentUser() _: TokenPayload,
+    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+  ) {
+    return this.cartService.findAll(queryParams);
+  }
+
+
+  @ApiFindAllQueryParams()
+  @Get('me/wishilsts')
+  @UseGuards(UserJwtAuthGuard)
+  async findMyWishlists(
+    @CurrentUser() _: TokenPayload,
+    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+  ) {
+    return this.wishlistService.findAll(queryParams);
   }
 
   @ApiFindOneQueryParams([

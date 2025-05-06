@@ -21,7 +21,8 @@ export class Announcement extends CommonEntity {
   @Column({ nullable: true })
   shopId: string;
 
+  @ApiProperty({ type: () => Shop })
   @ManyToOne(() => Shop, shop => shop.announcements)
   @JoinColumn({ name: 'shopId' })
   shop: Shop;
-} 
+}

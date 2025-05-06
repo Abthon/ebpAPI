@@ -92,7 +92,7 @@ export class UpdateProductDto  {
     //TODO: HANDLE IMAGE UPDATE FIELDS SEPARATELY 
     // @ApiProperty({
     //   description: 'Product image URL',
-    //   example: 'https://example.com/images/iphone-13-pro.jpg',
+    //   example: 'iphone-13-pro.jpg',
     //   required: false
     // })
     // @IsOptional()
@@ -123,7 +123,7 @@ export class UpdateProductDto  {
     example: [{ 
       price: 999.99, 
       discountPrice: 899.99,
-      image: 'https://example.com/images/red-iphone-13-pro.jpg',
+      image: 'red-iphone-13-pro.jpg',
       combinations: [
         { option: '123e4567-e89b-12d3-a456-426614174000' }
       ]
@@ -137,4 +137,6 @@ export class UpdateProductDto  {
     variants?: CreateVariantDto[];
 
     status?: ProductStatus
+
+    isFeatured?: boolean
 } 

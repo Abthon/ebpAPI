@@ -1,16 +1,17 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors } from '@nestjs/common';
 import { ProductService } from './product.service';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
+import { CreateProductDto } from './_dto/create-product.dto';
+import { UpdateProductDto } from './_dto/update-product.dto';
 import { UserJwtAuthGuard, AdminJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
-import { StatusProductDto } from './dto/status-product.dto';
-import { TagDto } from './dto/create-tag.dto';
+import { StatusProductDto } from './_dto/status-product.dto';
+import { TagDto } from './_dto/create-tag.dto';
 import { ShopOwnerCheckOptions } from 'src/common/decorators/shop-owner-check-options.decorator';
 import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
 import { MoveFolderInterceptor } from 'src/common/interceptors/move-file.interceptor';
 import { Final_Files_Dir, Tmp_Files_Dir, ValidFolders } from 'src/common/constants';
 import { DeleteExistingFolderInterceptor } from 'src/common/interceptors/delete-file.interceptor';
+import { FeatureProductDto } from './_dto/isFeatured-product.dto';
 
 @Controller('products')
 export class ProductController {
@@ -79,6 +80,15 @@ export class ProductController {
     @Body() statusProductDto: StatusProductDto
   ) {
     return this.productService.update(id, statusProductDto);
+  }
+
+  @Patch(':id/feature')
+  @UseGuards(AdminJwtAuthGuard)
+  async toggleFeatured(
+    @Param('id') id: string,
+    @Body() featuredProductDto: FeatureProductDto
+  ) {
+    return this.productService.update(id, featuredProductDto);
   }
 
   @Patch(':id/tag')
