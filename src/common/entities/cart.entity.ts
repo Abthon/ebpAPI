@@ -3,14 +3,17 @@ import {
   Column,
   ManyToOne,
   CreateDateColumn,
-  JoinColumn
+  JoinColumn,
+  Unique
 } from "typeorm";
-import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { CommonEntity } from './common.entity';
 import { Product } from "./product.entity";
 import { Variant } from "./variant.entity";
 import { User } from "./user.entity";
 
+@Unique(['user', 'product'])
+@Unique(['user', 'variant'])
 @Entity()
 export class Cart extends CommonEntity {
   @ApiProperty({ type: () => User })

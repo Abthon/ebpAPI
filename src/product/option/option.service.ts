@@ -64,26 +64,13 @@ export class OptionService {
     }
   }
 
-  async findAll(queryParams?: FindAllQueryParams): Promise<{ data: Option[]; count: number; }> {
+  async findAll(queryParams?: FindAllQueryParams) {
     try {
-      const apiFeatures = new APIFeatures(
-        this.optionRepository.createQueryBuilder('option')
-          .leftJoinAndSelect('option.group', 'group')
-          .leftJoinAndSelect('group.product', 'product'),
-        queryParams
-      )
-        .filter()
-        .sort()
-        .field()
-        .paginate();
-
-      const result = await apiFeatures.getMany();
-      const data = result.data;
-      const count = result.pagination.totalItems;
+      const result = new APIFeatures(this.optionRepository,queryParams).getMany();
       
       this.logger.log('Options fetched successfully');
       
-      return { data, count };
+      return result;
     } catch (error) {
       this.logger.error('Failed to fetch options', error);
       throw error;
@@ -92,16 +79,8 @@ export class OptionService {
 
   async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Option> {
     try {
-      const apiFeatures = new APIFeatures(
-        this.optionRepository.createQueryBuilder('option')
-          .leftJoinAndSelect('option.group', 'group')
-          .leftJoinAndSelect('group.product', 'product'),
-        queryParams
-      )
-        .field();
-
-      const option = await apiFeatures.getOne(id);
-      
+      const option = new APIFeatures(this.optionRepository,queryParams).getOne(id);
+     
       if (!option) {
         throw new NotFoundException(`Option with ID ${id} not found`);
       }

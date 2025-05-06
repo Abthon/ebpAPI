@@ -6,7 +6,7 @@ import {
     Index,
     Unique
   } from "typeorm";
-  import { ApiProperty, ApiHideProperty } from '@nestjs/swagger';
+  import { ApiProperty } from '@nestjs/swagger';
   import { CommonEntity } from './common.entity';
   import { Product } from "./product.entity";
   import { Variant } from "./variant.entity";

@@ -84,28 +84,13 @@ export class CombinationService {
     }
   }
 
-  async findAll(queryParams?: FindAllQueryParams): Promise<{ data: Combination[]; count: number; }> {
+  async findAll(queryParams?: FindAllQueryParams) {
     try {
-      const apiFeatures = new APIFeatures(
-        this.combinationRepository.createQueryBuilder('combination')
-          .leftJoinAndSelect('combination.option', 'option')
-          .leftJoinAndSelect('option.group', 'group')
-          .leftJoinAndSelect('combination.variant', 'variant')
-          .leftJoinAndSelect('variant.product', 'product'),
-        queryParams
-      )
-        .filter()
-        .sort()
-        .field()
-        .paginate();
-
-      const result = await apiFeatures.getMany();
-      const data = result.data;
-      const count = result.pagination.totalItems;
+      const result  = new APIFeatures(this.combinationRepository,queryParams).getMany();
       
       this.logger.log('Combinations fetched successfully');
       
-      return { data, count };
+      return result ;
     } catch (error) {
       this.logger.error('Failed to fetch combinations', error);
       throw error;
@@ -114,17 +99,7 @@ export class CombinationService {
 
   async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Combination> {
     try {
-      const apiFeatures = new APIFeatures(
-        this.combinationRepository.createQueryBuilder('combination')
-          .leftJoinAndSelect('combination.option', 'option')
-          .leftJoinAndSelect('option.group', 'group')
-          .leftJoinAndSelect('combination.variant', 'variant')
-          .leftJoinAndSelect('variant.product', 'product'),
-        queryParams
-      )
-        .field();
-
-      const combination = await apiFeatures.getOne(id);
+      const combination = new APIFeatures(this.combinationRepository,queryParams).getOne(id);
       
       if (!combination) {
         throw new NotFoundException(`Combination with ID ${id} not found`);

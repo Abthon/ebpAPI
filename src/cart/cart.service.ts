@@ -25,11 +25,11 @@ export class CartService {
   async addToCart(userId: string, createCartDto: CreateCartDto): Promise<Cart> {
     try {
       this.logger.log(`Adding item to cart`);
-      // TODO: remove handled by decorator 
-      if ((!createCartDto.product && !createCartDto.variant) || 
-          (createCartDto.product && createCartDto.variant)) {
-        throw new BadRequestException('Either product or variant must be provided, but not both');
-      }
+      // TODO: remove handled by validator 
+      // if ((!createCartDto.product && !createCartDto.variant) || 
+      //     (createCartDto.product && createCartDto.variant)) {
+      //   throw new BadRequestException('Either product or variant must be provided, but not both');
+      // }
 
       if (createCartDto?.variant) {    
         // TODO: should use variant inventory 
@@ -77,20 +77,13 @@ export class CartService {
     }
   }
 
-  async findAll(queryParams?: FindAllQueryParams): Promise<{ data: Cart[]; count: number; }> {
+  async findAll(queryParams?: FindAllQueryParams) {
     try {
-      const apiFeatures = new APIFeatures(
-        this.cartRepository,
-        queryParams
-      );
-
-      const result = await apiFeatures.getMany();
-      const data = result.data;
-      const count = result.pagination.totalItems;
+      const result = new APIFeatures(this.cartRepository,queryParams).getMany();
       
       this.logger.log('Cart items fetched successfully');
       
-      return { data, count };
+      return result;
     } catch (error) {
       this.logger.error('Failed to fetch cart items', error);
       throw error;
@@ -181,7 +174,7 @@ export class CartService {
       this.logger.log(`Clearing cart for user: ${userId}`);
       const carts = await this.findAll({filters:`user:=${userId}`, take: '0'});
       await this.cartRepository.remove(carts.data);
-      this.logger.log(`Cart cleared for user ${userId}, ${carts.count} items removed`);
+      this.logger.log(`Cart cleared for user ${userId}, ${carts.data.count} items removed`);
     } catch (error) {
       this.logger.error(`Failed to clear cart: ${error.message}`, error.stack);
       throw error;
