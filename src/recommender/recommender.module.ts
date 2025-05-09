@@ -6,5 +6,6 @@ import { Neo4jService } from './neo4j.service';
 @Module({
   controllers: [RecommenderController],
   providers: [RecommenderService, Neo4jService],
+  exports: [RecommenderService, Neo4jService],
 })
 export class RecommenderModule {}

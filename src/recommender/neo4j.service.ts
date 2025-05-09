@@ -13,7 +13,8 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
       private configService: ConfigService
     ){
     
-    this.driver = neo4j.driver(this.configService.getOrThrow<string>("NEO4J_URI"),
+    this.driver = neo4j.driver(
+      this.configService.getOrThrow<string>("NEO4J_URI"),
       neo4j.auth.basic(
         this.configService.getOrThrow<string>("NEO4J_USER"),
         this.configService.getOrThrow<string>('NEO4J_PASSWORD')
@@ -34,16 +35,23 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
   }
 
   async runQuery(cypher: string, params: Record<string, any> = {}): Promise<Result> {
-    const session = this.getSession();
+   try { 
+      const session = this.getSession();
 
-    try {
-      const result = await session.run(cypher, params);
-      return result;
-    } catch (error) {
-      console.error('Error running Cypher query:', error);
-      throw new Error('Failed to execute Cypher query');
-    } finally {
-      await session.close(); // Always close the session after the query
+      try {
+        const result = await session.run(cypher, params);
+        return result;
+        // return result.records.map(record => record.toObject());
+      } catch (error) {
+        this.logger.error('Error running Cypher query:', error);
+        throw new Error('Failed to execute Cypher query');
+      } finally {
+        await session.close(); // Always close the session after the query
+      }
+    }
+    catch (error) {
+      this.logger.error('Error in Neo4jService:', error);
+      throw new Error('Failed to run query');
     }
   }
 }

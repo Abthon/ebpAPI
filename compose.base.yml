@@ -75,6 +75,14 @@ services:
       - "7687:7687" # Bolt
     volumes:
       - ${NODE_ENV}_neo4j_data:/data
+      - ./neo4j/init.cypher:/init.cypher
+    command: >
+      bash -c "
+        bin/neo4j start &&
+        sleep 15 &&
+        cypher-shell -u neo4j -p ${NEO4J_PASSWORD} < /init.cypher &&
+        tail -f /logs/neo4j.log
+      "
     networks:
       - ${NODE_ENV}_default
     labels:
