@@ -9,8 +9,6 @@ import { PhoneAuthGuard } from 'src/common/guard/phone.guard';
 import { UserLoginDto } from './dto/UserLoginDto';
 import { User } from 'src/common/entities/user.entity';
 import { UserSignupDto } from './dto/UserSignupDto';
-import { PhoneOTPAuthGuard } from 'src/common/guard/phone.otp.guard';
-import { EmailOtpDto, PhoneOtpDto } from './dto/OtpDto';
 import { PhoneDto } from './dto/PhoneDto';
 import { EmailDto } from './dto/EmailDto';
 import { AdminSignupDto } from './dto/AdminSignupDto';
@@ -20,11 +18,15 @@ import { Admin } from 'src/common/entities/admin.entity';
 import { AdminResetPwdDto } from './dto/AdminResetPwdDto';
 import { EmailVerifyDto, PhoneVerifyDto } from './dto/VerifyOtpDto';
 import { EmailPwdAuthGuard } from 'src/common/guard/email.pwd.guard';
-import { PhoneLoginStrategy } from 'src/common/strategy/phone.strategy';
 import { PhoneLoginAuthGuard } from 'src/common/guard/phone.login.guard';
-import { AdminJwtRefreshAuthGuard, UserJwtRefreshAuthGuard } from 'src/common/guard/jwt-refresh.guard';
+
+import { 
+  UserJwtRefreshAuthGuard, 
+  AdminJwtRefreshAuthGuard,
+} from 'src/common/guard/jwt-refresh.guard';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
+
 
 class FirebaseTokenDto {
  
@@ -32,7 +34,6 @@ class FirebaseTokenDto {
   @IsString()
   firebaseToken:string
 }
-
 
 @Controller('auth')
 export class AuthController {
@@ -199,8 +200,9 @@ export class AuthController {
       throw err;
     }
   }
-  
-    @Post('refresh')
+
+
+  @Post('refresh')
   @DynamicGuards(
     new UserJwtRefreshAuthGuard()
     ,new AdminJwtRefreshAuthGuard()
@@ -218,5 +220,6 @@ export class AuthController {
       throw err;
     }
   }
+
 
 }
