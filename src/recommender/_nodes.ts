@@ -1,15 +1,16 @@
 import { Actions } from "./_edges";
 
 export interface SessionNode {
-    user: string;
+    userId: string;
     sessionId: string;
     timestamp?: string;
 }
 
 export interface ProductWithActionNode {
-    user?: string;
-    id: string;
+    userId?: string;
     sessionId: string;
+    // user session first
+    productId: string;
     timestamp?: string;
     action?: Actions;
 }   

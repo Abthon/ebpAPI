@@ -7,19 +7,20 @@ export interface CoViewedRelationship {
 }
 
 export enum Actions {
-    TO_VIEW = 'TO_VIEW',
+    TO_VIEW = 'VIEWED',
     CO_VIEWED = 'CO_VIEWED',
-    TO_CART = 'TO_CART',
-    TO_WISHLIST = 'TO_WISHLIST',
-
+    TO_CART = 'ADDED_TO_CART',
+    REMOVE_CART = 'REMOVED_FROM_CART',
+    TO_WISHLIST = 'ADDED_TO_WISHLIST',
+    REMOVE_WISHLIST = 'REMOVED_FROM_WISHLIST',
 }
 
 export interface SessionToProductEdge {
     type: Actions;
+    counter?: number;
     timestamp: string;
 }
   
 export interface CoViewedEdge {
     count: number;
 }
-  

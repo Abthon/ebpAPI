@@ -79,7 +79,11 @@ services:
     command: >
       bash -c "
         bin/neo4j start &&
-        sleep 15 &&
+        until cypher-shell -u neo4j -p ${NEO4J_PASSWORD} 'RETURN 1' >/dev/null 2>&1; do
+          echo 'Waiting for Neo4j to be ready...';
+          sleep 5;
+        done &&
+        echo 'Neo4j is ready. Running init.cypher...' &&
         cypher-shell -u neo4j -p ${NEO4J_PASSWORD} < /init.cypher &&
         tail -f /logs/neo4j.log
       "
