@@ -21,8 +21,9 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  onModuleInit() {
+  async onModuleInit() {
     this.logger.log('Neo4j driver initialized');
+    await this.setupConstraints();
   }
 
   onModuleDestroy() {
@@ -44,6 +45,26 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
       throw new Error('Failed to execute Cypher query');
     } finally {
       await session.close(); // Always close the session after the query
+    }
+  }
+
+    private async setupConstraints() {
+    this.logger.log('Applying Neo4j constraints...');
+    const constraints = [
+      `
+        CREATE CONSTRAINT session_user_unique IF NOT EXISTS
+        FOR (s:Session)
+        REQUIRE (s.sessionId, s.userId) IS UNIQUE
+      `
+    ];
+
+    for (const cypher of constraints) {
+      try {
+        await this.runQuery(cypher);
+        this.logger.log(`Applied constraint: ${cypher.trim().split('\n')[1].trim()}`);
+      } catch (error) {
+        this.logger.error('Failed to apply constraint:', error);
+      }
     }
   }
 }
