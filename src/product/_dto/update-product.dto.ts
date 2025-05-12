@@ -109,32 +109,6 @@ export class UpdateProductDto  {
     @Min(0)
     stock?: number;
   
-    @ApiProperty({
-      description: 'Multiple tags',
-      example: [{name:'latest'},{name:'white'},{name:'warranty'}]
-    })
-    @IsOptional()
-    @IsArray()
-    tag?: TagDto[]
-
-    @ApiProperty({
-    description: 'Product variants (for variable products)',
-    type: [CreateVariantDto],
-    example: [{ 
-      price: 999.99, 
-      discountPrice: 899.99,
-      image: 'red-iphone-13-pro.jpg',
-      combinations: [
-        { option: '123e4567-e89b-12d3-a456-426614174000' }
-      ]
-    }],
-    required: false
-    })
-    @IsOptional()
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => CreateVariantDto)
-    variants?: CreateVariantDto[];
 
     status?: ProductStatus
 

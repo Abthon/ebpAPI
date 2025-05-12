@@ -16,7 +16,7 @@ import * as path from 'path';
 import { ValidFolders } from 'src/common/constants';
 export interface ProductWithPictures {
   product: Product;
-  productPicture: ProductPicture[];
+  productPicture?: ProductPicture[];
 }  
 
 @Injectable()
@@ -31,6 +31,17 @@ export class ProductService {
 
   async create(createProductDto: CreateProductDto): Promise<ProductWithPictures>  {
     try {
+      
+      let draftFiles:any = null
+      
+      if(createProductDto.uploadUuid){
+
+        const draftFiles = await this.fileDraftRepository.find({
+        where: { uploadUuid: createProductDto.uploadUuid },
+        });
+       if (!draftFiles.length)   throw new NotFoundException('No uploaded draft images found.');
+      
+      }
       // Create product with basic properties
       const product = this.productRepository.create({
         ...createProductDto,
@@ -39,18 +50,12 @@ export class ProductService {
       });
       const savedProduct = await this.productRepository.save(product);
 
-      const draftFiles = await this.fileDraftRepository.find({
-        where: { uploadUuid: createProductDto.uploadUuid },
-      });
-  
-      if (!draftFiles.length) {
-        throw new NotFoundException('No uploaded draft images found.');
-      }
+      if (!createProductDto?.uploadUuid) return {product: savedProduct};
 
       const productPicture: ProductPicture[] = [];
 
       for (const draft of draftFiles) {
-        console.log("Draft image: ", draft.image)
+
         const picture = this.productPictureRepository.create({
           image: '',
           isCoverImage: false,
@@ -82,24 +87,6 @@ export class ProductService {
       throw error;
     }
   }
-  // TODO: INSTEAD OF ADDING VARIANTS ON UPDATE DO IT HERE 
-  // async createVariant(id: string, createVariantDto: CreateVariantDto) {
-  //   try {
-  //     // const product = await this.productRepository.findOneOrFail({ where: { id } });
-  //     // const group = await this.groupRepository.findOneOrFail({ where: { id: createVariantDto } });
-
-  //     // Create a new option for the variant
-  //     const product = await this.productRepository.update(id,{
-  //       ...createVariantDto,
-  //       // product: { id },
-  //     });
-
-  //     return await this.productRepository.save(product);
-  //   } catch (error) {
-  //     this.logger.error(`Failed to create variant: ${error.message}`, error.stack);
-  //     throw error;
-  //   }
-  // }
 
 
   async findAll(queryParams?: FindAllQueryParams) {

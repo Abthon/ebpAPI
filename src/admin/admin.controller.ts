@@ -41,9 +41,12 @@ export class AdminController {
     return this.adminService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAdminDto: UpdateAdminDto) {
-    return this.adminService.update(id, updateAdminDto);
+  @Patch('me')
+  @UseGuards(AdminJwtAuthGuard)
+  update(
+    @CurrentUser() admin: TokenPayload,
+    @Body() updateAdminDto: UpdateAdminDto) {
+    return this.adminService.update(admin.id, updateAdminDto);
   }
 
   @Delete(':id')

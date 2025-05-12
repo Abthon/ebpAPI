@@ -137,29 +137,29 @@ export class CreateProductDto {
   @IsString()
   uploadUuid?: string;
 
-  @ApiProperty({
-    description: 'Options for this group',
-    example: [
-    {
-      name: 'color', 
-      options: [
-        {name: 'red'},
-        {name: 'blue'}, 
-      ]
-    }, 
-    {
-      name: 'size',  
-      options: [
-      {name: 'medium'},
-      {name: 'large'} 
-      ]
-    }
-  ]})
-  @IsArray()
-  @IsOptional()
-  @ValidateNested({ each: true })
-  @Type(() => CreateGroupDto)
-  groups?: CreateGroupDto[];
+  // @ApiProperty({
+  //   description: 'Options for this group',
+  //   example: [
+  //   {
+  //     name: 'color', 
+  //     options: [
+  //       {name: 'red'},
+  //       {name: 'blue'}, 
+  //     ]
+  //   }, 
+  //   {
+  //     name: 'size',  
+  //     options: [
+  //     {name: 'medium'},
+  //     {name: 'large'} 
+  //     ]
+  //   }
+  // ]})
+  // @IsOptional()
+  // @IsArray()
+  // @ValidateNested({ each: true })
+  // @Type(() => CreateGroupDto)
+  // groups?: CreateGroupDto[];
 
   @ApiProperty({
     description: 'Option combinations for this variant',

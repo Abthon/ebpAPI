@@ -10,7 +10,7 @@ export const getTypeOrmConfig = (configService: ConfigService): DataSourceOption
   database: configService.get<string>('MYSQL_DB'),
   entities: [__dirname + '../../**/*.entity{.ts,.js}'],
   migrations: [__dirname + '/../**/*-migration{.ts,.js}'],
-  synchronize: true,
+  synchronize: false,
   subscribers: [__dirname + '/../**/*.subscriber{.ts,.js}'],
   migrationsRun: false,
 });

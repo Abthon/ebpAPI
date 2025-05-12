@@ -1,11 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional, IsString, IsUUID, Min, ValidateNested } from 'class-validator';
+import { 
+  IsNumber, 
+  IsOptional, 
+  Min,
+} from 'class-validator';
+import { CreateInventoryDto } from './create-inventory.dto';
+import { CreateCombinationDto } from './create-combination.dto';
 
 export class UpdateVariantDto {
-  
   @ApiProperty({
     description: 'Variant price',
-    example: 999.99
+    example: 999.99,
+    required: false
   })
   @IsOptional()
   @IsNumber()
