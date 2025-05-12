@@ -1,7 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { WishlistService } from './wishlist.service';
 import { CreateWishlistDto } from './dto/create-wishlist.dto';
-import { UpdateWishlistDto } from './dto/update-wishlist.dto';
 import { AdminJwtAuthGuard, UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../common/middlewares/api-features.dto';
 import { TokenPayload } from 'src/common/constants';
@@ -33,12 +32,6 @@ export class WishlistController {
   ) {
     return this.wishlistService.findOne(id, queryParams);
   }
-
-  // @Patch(':id')
-  // @UseGuards(UserJwtAuthGuard)
-  // update(@Param('id') id: string, @Body() updateWishlistDto: UpdateWishlistDto) {
-  //   return this.wishlistService.update(id, updateWishlistDto);
-  // }
 
   // TODO: Check user for ownership as a decorator
   @Post(':id/move-to-cart')

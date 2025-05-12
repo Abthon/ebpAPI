@@ -69,39 +69,6 @@ export class WishlistService {
     }
   }
 
-  // async update(id: string, updateWishlistDto: UpdateWishlistDto): Promise<Wishlist> {
-  //   try {
-  //     const wishlist = await this.wishlistRepository.findOne({
-  //       where: { id },
-  //       relations: ['product', 'variant', 'user']
-  //     });
-      
-  //     if (!wishlist) {
-  //       throw new NotFoundException(`Wishlist item with ID ${id} not found`);
-  //     }
-      
-  //     if (updateWishlistDto.product) {
-  //       wishlist.product = { id: updateWishlistDto.product } as Product;
-  //       wishlist.variant = null; 
-  //     }
-      
-  //     if (updateWishlistDto.variant) {
-
-  //       wishlist.variant = { id: updateWishlistDto.variant } as Variant;
-  //       wishlist.product = null; 
-  //     }
-      
-  //     const updatedWishlist = await this.wishlistRepository.save(wishlist);
-      
-  //     this.logger.log(`Wishlist item with ID ${id} updated successfully`);
-      
-  //     return updatedWishlist;
-  //   } catch (error) {
-  //     this.logger.error(`Failed to update wishlist item with ID ${id}`, error);
-  //     throw error;
-  //   }
-  // }
-
   async remove(userId: string,id: string): Promise<void> {
     try {
       

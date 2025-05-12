@@ -20,7 +20,11 @@ export class VariantService {
       // Logic to create a variant
       const variant = this.variantRepo.create({
         ...createVariantDto,
-        product: createVariantDto.product ? { id: createVariantDto.product } : null,
+        product: createVariantDto.product ? { id: createVariantDto.product } as any : undefined,
+        combinations: createVariantDto.combinations?.map(c => ({
+          id: c.id,
+          option: c.option ? { id: c.option } as any : undefined,
+        })),
       });
       const savedVariant = await this.variantRepo.save(variant);
       this.logger.log('Variant created successfully');
