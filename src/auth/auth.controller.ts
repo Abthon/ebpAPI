@@ -22,6 +22,17 @@ import { EmailVerifyDto, PhoneVerifyDto } from './dto/VerifyOtpDto';
 import { EmailPwdAuthGuard } from 'src/common/guard/email.pwd.guard';
 import { PhoneLoginStrategy } from 'src/common/strategy/phone.strategy';
 import { PhoneLoginAuthGuard } from 'src/common/guard/phone.login.guard';
+import { AdminJwtRefreshAuthGuard, UserJwtRefreshAuthGuard } from 'src/common/guard/jwt-refresh.guard';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsString } from 'class-validator';
+
+class FirebaseTokenDto {
+ 
+  @ApiProperty()
+  @IsString()
+  firebaseToken:string
+}
+
 
 @Controller('auth')
 export class AuthController {
@@ -187,5 +198,25 @@ export class AuthController {
       this.logger.error(err);
       throw err;
     }
-}  
+  }
+  
+    @Post('refresh')
+  @DynamicGuards(
+    new UserJwtRefreshAuthGuard()
+    ,new AdminJwtRefreshAuthGuard()
+  )
+  async refreshTokenAdmin(
+    @CurrentUser() user: any,
+    @Res({ passthrough: true }) response: Response,
+    @Body() {firebaseToken}: FirebaseTokenDto
+  ) {
+    try {
+      return await this.authService.refresh(user, firebaseToken);
+    } catch (err) {
+      console.log({refresh:err})
+      this.logger.error(err);
+      throw err;
+    }
+  }
+
 }

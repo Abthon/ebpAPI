@@ -1,6 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsEmail, IsEnum, IsNotEmpty, IsString } from "class-validator";
 import { Gender } from "src/common/constants";
+import { ValidPassword } from "src/common/decorators/valid-password";
 
 export class AdminSignupDto {
 
@@ -25,6 +26,7 @@ export class AdminSignupDto {
     example: 'SecurePassword123', // Example value
   })
   @IsNotEmpty()
+  @ValidPassword()
   password: string;
 
   @ApiProperty({

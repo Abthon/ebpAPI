@@ -283,8 +283,10 @@ export class AuthService {
       const user = await repo.findOne({
         where: { phoneNumber },
         select: selectColumns,
+        relations: {
+          shops: true,
+        }
       });
-
       if (!user) throw new NotFoundException('User not found');
 
       this._verifyOTPExpiry(user.OTPExpires);
@@ -429,6 +431,40 @@ export class AuthService {
     // await repo.save(user);
 
     // return 'You have successfully logged out';
+  }
+
+      async refresh(userToken: TokenPayload, firebaseToken:string) {
+
+    try{
+      const type = userToken.type;
+
+      const repo = await this.getRepo(type);
+
+      const user = await repo.findOneOrFail({
+        where: { id: userToken.id },
+      });
+
+      if (!user) throw new NotFoundException('User not found');
+
+
+      const [accessToken, refreshToken, expiresAccessToken, expiresRefreshToken] =
+      this._generateTokens({
+        id: user.id,
+        type,
+        status: user.status,
+      });
+
+      user.refreshToken = refreshToken;
+      user.firebaseToken = firebaseToken;
+    
+      await repo.save(user);
+
+      return { user, accessToken, refreshToken };
+
+    } catch (error) {
+      this.logger.error(error);
+      throw error;
+    }
   }
 
   }

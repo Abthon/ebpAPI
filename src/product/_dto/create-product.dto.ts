@@ -155,8 +155,8 @@ export class CreateProductDto {
       ]
     }
   ]})
-  @IsOptional()
   @IsArray()
+  @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => CreateGroupDto)
   groups?: CreateGroupDto[];
