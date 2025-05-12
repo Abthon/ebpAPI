@@ -53,10 +53,7 @@ export class WarrantyService {
 
   async findOne(id: string, queryParams: FindOneQueryParams) {
     try {
-      const warranty = await new APIFeatures(
-        this.warrantyRepository,
-        queryParams
-      ).getOne(id);
+      const warranty = await new APIFeatures(this.warrantyRepository,queryParams).getOne(id);
       
       if (!warranty) {
         throw new NotFoundException(`Warranty with ID ${id} not found`);
@@ -75,15 +72,13 @@ export class WarrantyService {
       const warranty = await this.findOne(id, {});
       
       // Extract the product ID
-      const { product: productId, ...warrantyData } = updateWarrantyDto;
+      const { 
+        ...warrantyData 
+      } = updateWarrantyDto;
       
       // Update properties - TypeORM merges matching properties
       Object.assign(warranty, warrantyData);
-      
-      // Handle the relationship separately if provided
-      if (productId) {
-        warranty.product = { id: productId } as any;
-      }
+
       
       const updatedWarranty = await this.warrantyRepository.save(warranty);
       

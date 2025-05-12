@@ -91,22 +91,6 @@ export class ProductController {
     return this.productService.update(id, featuredProductDto);
   }
 
-  @Patch(':id/tag')
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({
-    lookupFrom: {
-      entity: 'product',
-      idParam: 'id',
-      pathToUserId: 'shop.user',
-    },
-  })  
-  // TODO: CHECK IF USER OWNS THE PRODUCT OR BETTER YET OWNS THE SHOP IS ENOUGH
-  async updateTag(
-    @Param('id') id: string,
-    @Body() tagDto: TagDto
-  ) {
-    return this.productService.update(id, tagDto);
-  }
 
   @Delete(':id')
   @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)

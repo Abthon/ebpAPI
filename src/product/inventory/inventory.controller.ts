@@ -11,6 +11,7 @@ import { ShopOwnerCheckOptions } from 'src/common/decorators/shop-owner-check-op
 export class InventoryController {
   constructor(private readonly inventoryService: InventoryService) {}
 
+  // TODO: ADD CREATE ENDPOINT
 
   @Get()
   findAll(@Query() queryParams: FindAllQueryParams) {

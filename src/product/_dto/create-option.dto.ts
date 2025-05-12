@@ -18,3 +18,15 @@ export class CreateOptionDto {
   @IsUUID()
   group: string;
 } 
+
+
+export class CreateOptionNameDto {
+
+  @ApiProperty({
+    description: 'Group ID',
+    example: 'Red'
+  })
+  @IsNotEmpty()
+  @IsString()
+  name: string;
+} 

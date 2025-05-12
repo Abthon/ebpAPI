@@ -38,12 +38,12 @@ export class Variant extends CommonEntity {
   @OneToOne(() => Inventory, inventory => inventory.variant, { cascade: true })
   inventory: Inventory;
 
+  // TODO: ENFORCE UNIQUE COMBINATIONS
   @ApiProperty({ type: () => Combination })
   @OneToMany(() => Combination, (combination) => combination.variant, { cascade: true })
   combinations: Combination[];
 
   @ApiProperty({ type: () => Product })
-
   @OneToMany(() => Cart, (cart) => cart.variant)
   carts: Cart[];
 

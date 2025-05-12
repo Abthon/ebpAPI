@@ -17,7 +17,6 @@ export class MoveFolderInterceptor implements NestInterceptor {
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const req: Request = context.switchToHttp().getRequest();
-
     const fromBaseDir =
       typeof this.options.fromBaseDir === 'function'
         ? this.options.fromBaseDir(req)
@@ -34,6 +33,9 @@ export class MoveFolderInterceptor implements NestInterceptor {
       typeof this.options.subSubDir === 'function'
         ? this.options.subSubDir(req)
         : this.options.subSubDir;
+
+    if(subSubDir === undefined) return next.handle();
+
     const fromPath = path.join(fromBaseDir, subDir, subSubDir);
     const toPath = path.join(toBaseDir, subDir, subSubDir);
 

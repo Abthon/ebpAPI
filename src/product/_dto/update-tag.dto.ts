@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class UpdateTagDto {
   @ApiProperty({
@@ -11,12 +11,4 @@ export class UpdateTagDto {
   @IsString()
   name?: string;
 
-  @ApiProperty({
-    description: 'Product ID this tag belongs to',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-    required: false
-  })
-  @IsOptional()
-  @IsUUID()
-  product?: string;
 }

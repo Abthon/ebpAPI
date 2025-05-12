@@ -59,12 +59,6 @@ export class WarrantyController {
     return this.warrantyService.update(id, updateWarrantyDto);
   }
 
-  @Patch(':id/approve')
-  @UseGuards(AdminJwtAuthGuard)
-  @ApiOperation({ summary: 'Approve a warranty (admin only)' })
-  approve(@Param('id') id: string) {
-    return this.warrantyService.update(id, { approved: true });
-  }
 
   @Delete(':id')
   @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)

@@ -36,7 +36,7 @@ export class TagService {
     }
   }
 
-  async findAll(queryParams: FindAllQueryParams) {
+  async findAll(queryParams?: FindAllQueryParams) {
     try {
       const result = await new APIFeatures(
         this.tagRepository,
@@ -51,7 +51,7 @@ export class TagService {
     }
   }
 
-  async findOne(id: string, queryParams: FindOneQueryParams) {
+  async findOne(id: string, queryParams?: FindOneQueryParams) {
     try {
       const tag = await new APIFeatures(
         this.tagRepository,
@@ -72,18 +72,13 @@ export class TagService {
 
   async update(id: string, updateTagDto: UpdateTagDto) {
     try {
-      const tag = await this.findOne(id, {});
+      const tag = await this.findOne(id);
       
       // Extract product ID and other data
-      const { product: productId, ...tagData } = updateTagDto;
+      const {...tagData } = updateTagDto;
       
       // Apply updates to tag entity
       Object.assign(tag, tagData);
-      
-      // Handle relationship if provided
-      if (productId) {
-        tag.product = { id: productId } as any;
-      }
       
       const updatedTag = await this.tagRepository.save(tag);
       

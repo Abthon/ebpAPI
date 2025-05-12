@@ -15,10 +15,6 @@ export class InventoryService {
   constructor(
     @InjectRepository(Inventory)
     private inventoryRepository: Repository<Inventory>,
-    @InjectRepository(Product)
-    private productRepository: Repository<Product>,
-    @InjectRepository(Variant)
-    private variantRepository: Repository<Variant>,
     private readonly logger: LoggerService,
   ) {}
 
@@ -36,6 +32,9 @@ export class InventoryService {
   async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Inventory> {
     try {
       const inventory = new APIFeatures(this.inventoryRepository,queryParams).getOne(id);
+
+      if (!inventory)   throw new NotFoundException(`Inventory with ID ${id} not found`);
+      
       this.logger.log('Inventory fetched successfully');
       
       return inventory;
@@ -66,14 +65,10 @@ export class InventoryService {
       throw error;
     }
   }
-
+  // TODO: DOESNT HAVE A CONTROLLER
   async updateStock(id: string, quantity: number, increment: boolean = false): Promise<Inventory> {
     try {
-      const inventory = await this.inventoryRepository.findOne({ where: { id } });
-      
-      if (!inventory) {
-        throw new NotFoundException(`Inventory with ID ${id} not found`);
-      }
+      const inventory = await this.findOne(id);
       
       // If increment is true, add to current stock, otherwise set it directly
       if (increment) {
@@ -98,37 +93,4 @@ export class InventoryService {
     }
   }
 
-  async remove(id: string): Promise<void> {
-    try {
-      const result = await this.inventoryRepository.softDelete(id);
-      
-      if (result.affected === 0) {
-        throw new NotFoundException(`Inventory with ID ${id} not found`);
-      }
-      
-      this.logger.log('Inventory deleted successfully');
-    } catch (error) {
-      this.logger.error(`Failed to delete inventory with ID ${id}`, error);
-      throw error;
-    }
-  }
-
-  async restore(id: string): Promise<Inventory> {
-    try {
-      const result = await this.inventoryRepository.restore(id);
-      
-      if (result.affected === 0) {
-        throw new NotFoundException(`Deleted inventory with ID ${id} not found`);
-      }
-      
-      const restoredInventory = await this.inventoryRepository.findOne({ where: { id } });
-      
-      this.logger.log('Inventory restored successfully');
-      
-      return restoredInventory;
-    } catch (error) {
-      this.logger.error(`Failed to restore inventory with ID ${id}`, error);
-      throw error;
-    }
-  }
 }

@@ -59,7 +59,7 @@ export class GroupService {
     }
   }
 
-  async findOne(id: string, queryParams: FindOneQueryParams) {
+  async findOne(id: string, queryParams?: FindOneQueryParams) {
     try {
       const group = await new APIFeatures(
         this.groupRepository,
@@ -80,41 +80,18 @@ export class GroupService {
 
   async update(id: string, updateGroupDto: UpdateGroupDto) {
     try {
-      const existingGroup = await this.findOne(id, {});
+      const existingGroup = await this.findOne(id);
       
-      const { product: productId, options, ...groupData } = updateGroupDto;
-      
+      const { ...groupData } = updateGroupDto;
       const updateData: any = {
         ...groupData
       };
-      
-      if (productId) {
-        updateData.product = { id: productId };
-      }
+
+      Object.assign(existingGroup, updateGroupDto);
       
       // Update the group
-      await this.groupRepository.update(id, updateData);
-      
-      if (options && options.length > 0) {
-        await this.groupRepository
-          .createQueryBuilder()
-          .relation(Group, 'options')
-          .of(id)
-          .delete();
-          
-        await this.groupRepository.update(id, {
-          options: options.map(option => ({
-            name: option.name
-          } as any))
-        });
-      }
-      
-      // Fetch updated group with relationships
-      const updatedGroup = await this.groupRepository.findOne({
-        where: { id },
-        relations: ['options', 'product']
-      });
-      
+      const updatedGroup = await this.groupRepository.save(updateData);
+
       this.logger.log(`Group with ID ${id} updated successfully`);
       return updatedGroup;
     } catch (error) {

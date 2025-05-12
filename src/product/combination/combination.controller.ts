@@ -12,11 +12,6 @@ import { ShopOwnerCheckOptions } from '../../common/decorators/shop-owner-check-
 export class CombinationController {
   constructor(private readonly combinationService: CombinationService) {}
 
-  @Post()
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  create(@Body() createCombinationDto: CreateCombinationDto) {
-    return this.combinationService.create(createCombinationDto);
-  }
 
   @Get()
   findAll(@Query() queryParams: FindAllQueryParams) {
@@ -31,25 +26,4 @@ export class CombinationController {
     return this.combinationService.findOne(id, queryParams);
   }
 
-  @Patch(':id')
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({
-    lookupFrom: {
-      entity: 'combination',
-      idParam: 'id',
-      pathToUserId: 'variant.product.shop.user',
-    },
-  })
-  @Delete(':id')
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({
-    lookupFrom: {
-      entity: 'combination',
-      idParam: 'id',
-      pathToUserId: 'variant.product.shop.user',
-    },
-  })
-  remove(@Param('id') id: string) {
-    return this.combinationService.remove(id);
-  }
 }
