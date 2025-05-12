@@ -8,7 +8,6 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ShopOwnerGuard } from '../../common/guard/shopOwner.guard';
 import { ShopOwnerCheckOptions } from '../../common/decorators/shop-owner-check-options.decorator';
 
-@ApiTags('Warranties')
 @Controller('warranties')
 @ApiBearerAuth()
 export class WarrantyController {

@@ -7,7 +7,6 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ShopOwnerGuard } from '../../common/guard/shopOwner.guard';
 import { ShopOwnerCheckOptions } from '../../common/decorators/shop-owner-check-options.decorator';
 
-@ApiTags('Combinations')
 @Controller('combinations')
 export class CombinationController {
   constructor(private readonly combinationService: CombinationService) {}

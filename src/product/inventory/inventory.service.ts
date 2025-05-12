@@ -2,9 +2,6 @@ import { Injectable, NotFoundException, BadRequestException, ConflictException }
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOptionsRelations } from 'typeorm';
 import { Inventory } from '../../common/entities/inventory.entity';
-import { Product } from '../../common/entities/product.entity';
-import { Variant } from '../../common/entities/variant.entity';
-import { CreateInventoryDto } from '../_dto/create-inventory.dto';
 import { UpdateInventoryDto } from '../_dto/update-inventory.dto';
 import { FindAllQueryParams, FindOneQueryParams } from '../../common/middlewares/api-features.dto';
 import { APIFeatures } from '../../common/middlewares/api-features';
