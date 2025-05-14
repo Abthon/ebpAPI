@@ -11,6 +11,7 @@ import { CheckoutItemDto } from './dto/checkout-item.dto';
 import { TokenPayload } from 'src/common/constants';
 import { v4 as uuidv4 } from 'uuid';
 import { DeleteCheckoutDto } from './dto/delete-checkout.dto';
+import { CheckoutStatusDto } from './dto/checkout-status.dto';
 
 @Injectable()
 export class CheckoutService {
@@ -73,6 +74,19 @@ export class CheckoutService {
       return checkout;
     } catch (error) {
       this.logger.error(`Failed to find checkout: ${error.message}`);
+      throw error;
+    }
+  }
+
+  async statusUpdate(id: string, chekoutStatusUpdateDto: CheckoutStatusDto) {
+    try {
+      const checkout = await this.findOne(id);
+      
+      Object.assign(checkout, chekoutStatusUpdateDto);
+      
+      return await this.checkoutRepository.save(checkout);
+    } catch (error) {
+      this.logger.error(`Failed to update status of checkout: ${error.message}`, error.stack);
       throw error;
     }
   }

@@ -24,10 +24,10 @@ export enum Gender {
 } 
 
 export enum ShopStatus {
-  APPROVED = "Approved",
-  PENDING = "Pending",
-  BLOCKED = "Blocked",
-  WAITING = "Waiting",
+  APPROVED = "approved",
+  PENDING = "pending",
+  BLOCKED = "blocked",
+  WAITING = "waiting",
 }
 
 export enum ValidFolders {
@@ -36,13 +36,19 @@ export enum ValidFolders {
 }
 
 export enum CheckoutStatus {
-    ORDERED = "Ordered",
-    PROCESSING = "Processing",
-    APPROVED = "Approved",
-    DELIVERED = "Delivered",
-    SHIPPED = "Shipped",
-    COMPLETED = "Completed",
-    REJECTED = "Rejected",
+    ORDERED = "ordered",
+    PROCESSING = "processing",
+    APPROVED = "approved",
+    DELIVERED = "delivered",
+    SHIPPED = "shipped",
+    COMPLETED = "completed",
+    REJECTED = "rejected",
+}
+
+export enum PaymentMethod {
+    COD = "cash_on_delivery",
+    TELEBIRR = "telebrr",
+    CHAPA = "chapa"
 }
 
 export const FILE_UPLOAD_KEY = 'image';
