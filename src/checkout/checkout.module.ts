@@ -13,5 +13,6 @@ import { CheckoutItem } from 'src/common/entities/checkout_item.entity';
   ],  
   controllers: [CheckoutController],
   providers: [CheckoutService],
+  exports: [CheckoutService],
 })
 export class CheckoutModule {}

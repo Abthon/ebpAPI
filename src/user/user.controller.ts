@@ -10,6 +10,7 @@ import { ShopService } from 'src/shop/shop.service';
 import { AuthEnforcedQueryParams } from 'src/common/decorators/auth-enforced-query-decorator';
 import { CartService } from 'src/cart/cart.service';
 import { WishlistService } from 'src/wishlist/wishlist.service';
+import { CheckoutService } from 'src/checkout/checkout.service';
 
 @Controller('user')
 export class UserController {
@@ -18,6 +19,7 @@ export class UserController {
     private readonly shopService: ShopService,
     private readonly cartService: CartService,
     private readonly wishlistService: WishlistService,
+    private readonly checkoutService: CheckoutService,
   
   ) {}
   
@@ -41,6 +43,16 @@ export class UserController {
     return this.shopService.findAll(queryParams);
   }
 
+  @ApiFindOneQueryParams()
+  @Get('me/shops/:id')
+  @UseGuards(UserJwtAuthGuard)
+  async findOneShop(
+    @CurrentUser() _: TokenPayload,
+    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+  ) {
+    return this.shopService.findOne(queryParams);
+  }
+
   @ApiFindAllQueryParams()
   @Get('me/carts')
   @UseGuards(UserJwtAuthGuard)
@@ -51,6 +63,15 @@ export class UserController {
     return this.cartService.findAll(queryParams);
   }
 
+  @ApiFindOneQueryParams()
+  @Get('me/cart/:id')
+  @UseGuards(UserJwtAuthGuard)
+  async findOneCart(
+    @CurrentUser() _: TokenPayload,
+    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+  ) {
+    return this.cartService.findOne(queryParams);
+  }
 
   @ApiFindAllQueryParams()
   @Get('me/wishilsts')
@@ -60,6 +81,36 @@ export class UserController {
     @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
   ) {
     return this.wishlistService.findAll(queryParams);
+  }
+
+  @ApiFindOneQueryParams()
+  @Get('me/wishilsts/:id')
+  @UseGuards(UserJwtAuthGuard)
+  async findOneWishlist(
+    @CurrentUser() _: TokenPayload,
+    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+  ) {
+    return this.wishlistService.findOne(queryParams);
+  }
+
+  @ApiFindAllQueryParams()
+  @Get('me/checkouts')
+  @UseGuards(UserJwtAuthGuard)
+  async findMyCheckouts(
+    @CurrentUser() _: TokenPayload,
+    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+  ) {
+    return this.checkoutService.findAll(queryParams);
+  }
+
+  @ApiFindOneQueryParams()
+  @Get('me/checkouts/:id')
+  @UseGuards(UserJwtAuthGuard)
+  async findOneCheckout(
+    @CurrentUser() _: TokenPayload,
+    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+  ) {
+    return this.checkoutService.findOne(queryParams);
   }
 
   @ApiFindOneQueryParams([
