@@ -35,6 +35,16 @@ export enum ValidFolders {
     CATEGORY = "category",
 }
 
+export enum CheckoutStatus {
+    ORDERED = "Ordered",
+    PROCESSING = "Processing",
+    APPROVED = "Approved",
+    DELIVERED = "Delivered",
+    SHIPPED = "Shipped",
+    COMPLETED = "Completed",
+    REJECTED = "Rejected",
+}
+
 export const FILE_UPLOAD_KEY = 'image';
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024;

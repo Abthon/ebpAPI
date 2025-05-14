@@ -6,6 +6,7 @@ import { Exclude } from 'class-transformer';
 import { Shop } from './shop.entity';
 import { Cart } from './cart.entity';
 import { Wishlist } from './wishlist.entity';
+import { Checkout } from './checkout.entity';
 
 @Entity()
 export class User extends CommonEntity {
@@ -52,7 +53,11 @@ export class User extends CommonEntity {
     @OneToMany(() => Cart, (cart) => cart.user)
     carts: Cart[];
 
-        @ApiProperty({ type: () => Wishlist })    
+    @ApiProperty({ type: () => Wishlist })    
     @OneToMany(() => Wishlist, (wishlist) => wishlist.user)
     wishlists: Wishlist[];
+
+    @ApiProperty({ type: () => Checkout })
+    @OneToMany(() => Checkout, (Checkout) => Checkout.user, { cascade: true })
+    checkout: Checkout[];
 }
