@@ -25,6 +25,7 @@ import { VariantModule } from './product/variant/variant.module';
 import { TagModule } from './product/tag/tag.module';
 import { WarrantyModule } from './product/warranty/warranty.module';
 import { GroupModule } from './product/group/group.module';
+import { CheckoutModule } from './checkout/checkout.module';
 
 
 @Module({
@@ -56,7 +57,8 @@ import { GroupModule } from './product/group/group.module';
     VariantModule,
     TagModule,
     WarrantyModule,
-    GroupModule
+    GroupModule,
+    CheckoutModule
   ],
   controllers: [AppController],
   providers: [AppService,    {

@@ -4,7 +4,6 @@ import {
   ManyToOne,
   OneToMany,
   OneToOne,
-  JoinColumn,
 } from "typeorm";
 import { ApiProperty } from '@nestjs/swagger';
 import { CommonEntity } from './common.entity';
@@ -13,6 +12,7 @@ import { Inventory } from "./inventory.entity";
 import { Combination } from "./combination.entity";
 import { Cart } from "./cart.entity";
 import { Wishlist } from "./wishlist.entity";
+import { CheckoutItem } from "./checkout_item.entity";
 
 @Entity()
 export class Variant extends CommonEntity {
@@ -54,5 +54,9 @@ export class Variant extends CommonEntity {
   @ApiProperty({ type: () => Product })
   @ManyToOne(() => Product, (product) => product.variants, {onDelete: 'CASCADE'})
   product: Product;
+
+  @ApiProperty({type: () => CheckoutItem})
+  @OneToMany(() => CheckoutItem, CheckoutItem => CheckoutItem.variant, { cascade: true})
+  checkoutItem: CheckoutItem[];
 
 }
