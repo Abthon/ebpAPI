@@ -8,7 +8,7 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 import { CommonEntity } from './common.entity';
 import { CheckoutItem } from "./checkout_item.entity";
-import { CheckoutStatus } from "../constants";
+import { CheckoutStatus, PaymentMethod } from "../constants";
 import { User } from "./user.entity";
 
 @Entity()
@@ -46,7 +46,7 @@ export class Checkout extends CommonEntity {
   @ApiProperty()
   @Column({
     nullable: false,
-    default: "CASH ON DELIVERY",
+    default: PaymentMethod.COD,
   })
   paymentMethod: string;
 

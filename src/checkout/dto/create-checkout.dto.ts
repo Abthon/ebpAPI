@@ -38,16 +38,6 @@ export class CreateCheckoutDto {
     country: string;
   
     @ApiProperty({
-      description: 'The current status of the checkout process',
-      enum: CheckoutStatus,
-      example: CheckoutStatus.ORDERED,
-      default: CheckoutStatus.ORDERED
-    })
-    @IsOptional()
-    @IsEnum(CheckoutStatus)
-    status?: CheckoutStatus;
-  
-    @ApiProperty({
       description: 'The full delivery address for shipping the order',
       example: '123 Main Street, Bole Sub-city, Addis Ababa'
     })
