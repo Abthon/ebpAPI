@@ -1,12 +1,15 @@
 export default () => `
     MATCH (:User {userId: $userId})-[]->(s:Session)-[]->(p:Product)
-    WITH DISTINCT p, $userId AS userId
+    WITH p, $userId AS userId
     MATCH (otherSession:Session)-[]->(p)
-    WHERE otherSession.userID <> userId
+    WHERE otherSession.userId <> userId
     MATCH (otherSession)-[]->(rec:Product)
     WHERE rec <> p
-    RETURN rec.productId AS recommendedProduct
-    //  COUNT(*) AS coOccurrenceCount
-    // ORDER BY coOccurrenceCount DESC
+    WITH p, rec, COUNT(*) AS coOccurrenceCount
+    RETURN 
+        p.productId AS inputProduct,
+        rec.productId AS recommendedProduct, 
+        coOccurrenceCount
+    ORDER BY coOccurrenceCount DESC
     LIMIT 10
 ` 
