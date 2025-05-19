@@ -40,7 +40,7 @@ export class RecommenderService {
             const result = await this.njService.runQuery(query, params);
             const record = result.records?.[0];
             // console.log({record})
-            return record?.get('s').properties;  // return session node props
+            return record?.get('s').properties;
         }
         catch(error) {
             this.logger.error("Failed to creare a session")
@@ -101,9 +101,9 @@ export class RecommenderService {
             }
             console.log({productId})
             const result = await this.njService.runQuery(query, params);
-            const recommendations = result.records.map(record => record.get('recommendedProduct'));
+            const related = result.records.map(record => record.get('recommendedProduct'));
 
-            return recommendations;  // return session node props
+            return related;
 
         }
         catch(e){
@@ -111,40 +111,38 @@ export class RecommenderService {
         }
     }
 
-        async recommend(userId: string){
-        try{
-            const query = recommendCypher() 
-            const params = {
-                userId: userId
-            }
-            console.log({userId})
-            const result = await this.njService.runQuery(query, params);
-            const recommendations = result.records.map(record => record.get('recommendedProduct'));
-
-            return recommendations;  // return session node props
-
+    async recommend(userId: string){
+    try{
+        const query = recommendCypher() 
+        const params = {
+            userId: userId
         }
-        catch(e){
-            throw e;
-        }
+        const result = await this.njService.runQuery(query, params);
+        const recommendations = result.records.map(record => record.get('recommendedProduct'));
+
+        return recommendations;
+
+    }
+    catch(e){
+        throw e;
+    }
     }
 
     async trending(){
         try{
             const query = trendingCypher()
-
             const result = await this.njService.runQuery(query, {});
-            console.log({result:result.records.keys})
-            const recommendations = result.records.map(record => record.get('trendingProduct'));
+            const trending = result.records.map(record => record.get('trendingProduct'));
 
-            return recommendations;  // return session node props
+            return trending;
         }
         catch(e){
             throw e;
         }
     }
 
-    async enrichProductList(inputProductIds: string[], minCount = 10): Promise<Product[]> {
+    async enrichProductList(inputProductIds: any[], minCount = 10): Promise<Product[]> {
+        
         const placeholders = inputProductIds.map(() => '?').join(',');
         const params: any[] = [];
 
@@ -158,18 +156,19 @@ export class RecommenderService {
             LIMIT ?
             `;
             params.push(minCount);
+
         } else {
             // Case: Input provided — combine with random fillers
             const fillerCount = Math.max(0, minCount - inputProductIds.length);
 
-            sql = `SELECT * FROM product WHERE product_id IN (${placeholders})`;
+            sql = `SELECT * FROM product WHERE id IN (${placeholders})`;
             params.push(...inputProductIds);
 
             if (fillerCount > 0) {
             sql += `
-                UNION ALL
+                UNION
                 SELECT * FROM product
-                WHERE product_id NOT IN (${placeholders})
+                WHERE id NOT IN (${placeholders})
                 ORDER BY RAND()
                 LIMIT ?
             `;
@@ -178,59 +177,4 @@ export class RecommenderService {
         }
         return await this.productRepo.query(sql, params);
     }
-
-
-    // async enrichProductList(inputProductIds: string[], minCount = 10): Promise<Product[]> {
-    //     // if (!inputProductIds.length) {
-    //     //     throw new Error("inputProductIds cannot be empty");
-    //     // }
-
-    //     // 1) Compute how many random fillers we need
-    //     const existingCount = inputProductIds.length;
-    //     const fillerCount = Math.max(0, minCount - existingCount);
-
-    //     // 2) Build placeholders for the IN-clauses
-    //     const placeholders = inputProductIds.map(() => '?').join(',');
-
-    //     // 3) Build the SQL. If no fillers needed, we just select the inputs.
-    //     let sql = `SELECT * FROM product WHERE id IN (${placeholders})`;
-    //     const params: any[] = [...inputProductIds];
-
-    //     if (fillerCount > 0) {
-    //         sql += `
-    //         UNION ALL
-    //         SELECT * FROM product
-    //         WHERE id NOT IN (${inputProductIds.length? placeholders: ' '})
-    //         ORDER BY RAND()
-    //         LIMIT ?
-    //         `;
-    //         params.push(...inputProductIds, fillerCount);
-    //     }
-    //     console.log({query})
-    //     // 4) Execute the query
-    //     return await this.productRepo.query(sql, params);
-    // }
-
-//     async enrichProductList(inputProductIds: string[], minCount = 10): Promise<Product[]> {
-//         const query = `
-//             WITH input_products AS (
-//             SELECT * FROM product WHERE product_id IN (${inputProductIds.map((_, i) => `$${i + 1}`).join(',')})
-//             ),
-//             random_fillers AS (
-//             SELECT * FROM Product
-//             WHERE id NOT IN (${inputProductIds.map((_, i) => `$${i + 1}`).join(',')})
-//             ORDER BY RAND()
-//             LIMIT ${minCount} - (SELECT COUNT(*) FROM input_products)
-//             )
-//             SELECT * FROM input_products
-//             UNION ALL
-//             SELECT * FROM random_fillers;
-//         `;
-//         console.log({query})
-//         const params = [...inputProductIds, minCount];
-
-//         return await this.productRepo.query(query, params);
-// }
-
-
 }

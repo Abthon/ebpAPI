@@ -9,7 +9,7 @@ import { ProductWithActionNodeDto, SessionNodeDto } from './_nodes';
 class productIdDto {
   @ApiProperty({example: '123e4567-e89b-12d3-a456-426614174000'})
   @IsUUID()
-  productId:string
+  productId:string[]
 }
 
 @Controller('recommender')
@@ -62,8 +62,10 @@ export class RecommenderController {
     }
 
     @Post('enrich')
-    async enrichProductList(){
-      return await this.recommenderService.enrichProductList([])
+    async enrichProductList(
+      @Body() products: productIdDto[]
+    ){
+      return await this.recommenderService.enrichProductList(products)
     }
 
 }
