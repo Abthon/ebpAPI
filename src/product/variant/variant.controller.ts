@@ -4,11 +4,16 @@ import { UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams } from '../../common/middlewares/api-features.dto';
 import { CreateVariantDto } from '../_dto/create-variant.dto';
 import { UpdateVariantDto } from '../_dto/update-variant.dto';
+import { RecommenderService } from 'src/recommender/recommender.service';
+import { Actions } from 'src/recommender/_edges';
 
 
 @Controller('variants')
 export class VariantController {
-  constructor(private readonly variantService: VariantService) {}
+  constructor(
+    private readonly variantService: VariantService,
+      private readonly recService: RecommenderService
+  ) {}
 
   @Post()
   async create(@Body() createVariantDto: CreateVariantDto) {
@@ -21,11 +26,19 @@ export class VariantController {
   }
 
   @Get(':id')
-  findOne(
+  async findOne(
     @Param('id') id: string,
     @Query() queryParams: FindOneQueryParams
   ) {
-    return this.variantService.findOne(id, queryParams);
+    // TODO: Uncomment this when optional guard is ready
+    // await this.recService.createProductWithAction({
+    //   action: Actions.TO_VIEW,
+    //   productId: id,
+    //   isVariant: true,
+    //   // userId: user.id
+    // });
+
+    return await this.variantService.findOne(id, queryParams);
   }
 
   @Patch(':id')

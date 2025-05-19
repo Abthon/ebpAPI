@@ -1,3 +1,5 @@
+import { Actions } from "src/recommender/_edges";
+
 export default () => `
 // === Create Users ===
 MERGE (u1:User {userId: '11111111-1111-1111-1111-111111111111'})
@@ -30,34 +32,34 @@ MERGE (p4:Product {productId: 'd4d4d4d4-d4d4-d4d4-d4d4-d4d4d4d4d4d4'})
 MERGE (p5:Product {productId: 'e5e5e5e5-e5e5-e5e5-e5e5-e5e5e5e5e5e5'})
 
 // === Create Actions from Sessions to Products ===
-MERGE (s1)-[r1:TO_VIEW]->(p1)
+MERGE (s1)-[r1:${Actions.TO_VIEW}]->(p1)
   ON CREATE SET r1.timestamp = '1747657702400', r1.counter = 1
 
-MERGE (s1)-[r2:TO_BUY]->(p2)
+MERGE (s1)-[r2:${Actions.TO_CART}]->(p2)
   ON CREATE SET r2.timestamp = '1747657702401', r2.counter = 1
 
-MERGE (s2)-[r3:TO_LIKE]->(p1)
+MERGE (s2)-[r3:${Actions.TO_WISHLIST}]->(p1)
   ON CREATE SET r3.timestamp = '1747657702402', r3.counter = 1
 
-MERGE (s2)-[r4:TO_VIEW]->(p3)
+MERGE (s2)-[r4:${Actions.TO_VIEW}]->(p3)
   ON CREATE SET r4.timestamp = '1747657702403', r4.counter = 1
 
-MERGE (s3)-[r5:TO_VIEW]->(p2)
+MERGE (s3)-[r5:${Actions.TO_CART}]->(p2)
   ON CREATE SET r5.timestamp = '1747657702404', r5.counter = 1
 
-MERGE (s3)-[r6:TO_BUY]->(p5)
+MERGE (s3)-[r6:${Actions.TO_WISHLIST}]->(p5)
   ON CREATE SET r6.timestamp = '1747657702405', r6.counter = 1
 
-MERGE (s4)-[r7:TO_LIKE]->(p4)
+MERGE (s4)-[r7:${Actions.TO_CART}]->(p4)
   ON CREATE SET r7.timestamp = '1747657702406', r7.counter = 1
 
-MERGE (s4)-[r8:TO_VIEW]->(p5)
+MERGE (s4)-[r8:${Actions.TO_VIEW}]->(p5)
   ON CREATE SET r8.timestamp = '1747657702407', r8.counter = 1
 
-MERGE (s5)-[r9:TO_VIEW]->(p1)
+MERGE (s5)-[r9:${Actions.TO_VIEW}]->(p1)
   ON CREATE SET r9.timestamp = '1747657702408', r9.counter = 1
 
-MERGE (s5)-[r10:TO_BUY]->(p3)
+MERGE (s5)-[r10${Actions.TO_WISHLIST}]->(p3)
   ON CREATE SET r10.timestamp = '1747657702409', r10.counter = 1
 
   `;
