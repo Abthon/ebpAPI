@@ -94,91 +94,16 @@ export class OptionService {
     }
   }
 
-  async findByGroup(groupId: string): Promise<Option[]> {
-    try {
-      const options = await this.optionRepository.find({
-        where: { group: { id: groupId } },
-        relations: { group: true }
-      });
-      
-      this.logger.log('Options fetched by group successfully');
-      
-      return options;
-    } catch (error) {
-      this.logger.error(`Failed to fetch options for group with ID ${groupId}`, error);
-      throw error;
-    }
-  }
 
   async update(id: string, updateOptionDto: UpdateOptionDto): Promise<Option> {
     try {
-      const { name, group: groupId } = updateOptionDto;
-      
       const option = await this.optionRepository.findOne({ 
         where: { id },
         relations: { group: true }
       });
       
-      if (!option) {
-        throw new NotFoundException(`Option with ID ${id} not found`);
-      }
-      
-      // Check if option is used in combinations before allowing changes
-      if (groupId && groupId !== option.group.id) {
-        const combinations = await this.combinationRepository.count({
-          where: { option: { id } }
-        });
-        
-        if (combinations > 0) {
-          throw new ConflictException(
-            'Cannot change the group of an option that is used in combinations'
-          );
-        }
-        
-        // Update group if provided and different
-        const group = await this.groupRepository.findOne({ 
-          where: { id: groupId },
-          relations: { options: true }
-        });
-        
-        if (!group) {
-          throw new NotFoundException(`Group with ID ${groupId} not found`);
-        }
-        
-        // Check if an option with the same name already exists in the new group
-        if (group.options && group.options.length > 0) {
-          const nameToCheck = name || option.name;
-          const existingOption = group.options.find(opt => 
-            opt.id !== id && // Skip the current option
-            opt.name.toLowerCase() === nameToCheck.toLowerCase()
-          );
-          
-          if (existingOption) {
-            throw new ConflictException(`Option with name '${nameToCheck}' already exists in the target group`);
-          }
-        }
-        
-        option.group = group;
-      }
-      
-      // Update name if provided
-      if (name) {
-        // Check if an option with the new name already exists in this group
-        const existingOption = await this.optionRepository.findOne({
-          where: {
-            name,
-            group: { id: option.group.id }
-          }
-        });
-        
-        if (existingOption && existingOption.id !== id) {
-          throw new ConflictException(`Option with name '${name}' already exists in this group`);
-        }
-        
-        option.name = name;
-      }
-      
-      const updatedOption = await this.optionRepository.save(option);
+      // TODO: MAKE name unique in the ENTITY FOR A SPECIFIC PRODUCT
+      const updatedOption = await this.optionRepository.save(updateOptionDto);
       
       this.logger.log('Option updated successfully');
       
@@ -201,7 +126,7 @@ export class OptionService {
           'Cannot delete an option that is used in combinations'
         );
       }
-      
+      // TODO: MAKE INTO REMOVE
       const result = await this.optionRepository.softDelete(id);
       
       if (result.affected === 0) {
@@ -215,25 +140,4 @@ export class OptionService {
     }
   }
 
-  async restore(id: string): Promise<Option> {
-    try {
-      const result = await this.optionRepository.restore(id);
-      
-      if (result.affected === 0) {
-        throw new NotFoundException(`Deleted option with ID ${id} not found`);
-      }
-      
-      const restoredOption = await this.optionRepository.findOne({ 
-        where: { id },
-        relations: { group: true }
-      });
-      
-      this.logger.log('Option restored successfully');
-      
-      return restoredOption;
-    } catch (error) {
-      this.logger.error(`Failed to restore option with ID ${id}`, error);
-      throw error;
-    }
-  }
 }

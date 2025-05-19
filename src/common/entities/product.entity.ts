@@ -19,6 +19,7 @@ import { ProductPicture } from './product_picture.entity';
 import { Inventory } from './inventory.entity';
 import { Cart } from './cart.entity';
 import { Wishlist } from './wishlist.entity';
+import { CheckoutItem } from './checkout_item.entity';
 
 export enum ProductType {
   SIMPLE = 'simple',
@@ -167,4 +168,8 @@ export class Product extends CommonEntity {
   })
   @OneToMany(() => Wishlist, (wishlist) => wishlist.product)
   wishlists: Wishlist[];
+
+  @ApiProperty({type: () => (CheckoutItem)})
+  @OneToMany(() => CheckoutItem, CheckoutItem => CheckoutItem.product, { cascade: true})
+  checkoutItem: CheckoutItem[];
 } 

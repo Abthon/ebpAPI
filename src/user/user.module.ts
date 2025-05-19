@@ -7,6 +7,7 @@ import { ShopService } from 'src/shop/shop.service';
 import { ShopModule } from 'src/shop/shop.module';
 import { CartModule } from 'src/cart/cart.module';
 import { WishlistModule } from 'src/wishlist/wishlist.module';
+import { CheckoutModule } from 'src/checkout/checkout.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { WishlistModule } from 'src/wishlist/wishlist.module';
     ,ShopModule  
     ,CartModule
     ,WishlistModule
+    ,CheckoutModule
   ],
   controllers: [UserController],
   providers: [UserService],
