@@ -26,6 +26,7 @@ import { TagModule } from './product/tag/tag.module';
 import { WarrantyModule } from './product/warranty/warranty.module';
 import { GroupModule } from './product/group/group.module';
 import { CheckoutModule } from './checkout/checkout.module';
+import { RecommenderModule } from './recommender/recommender.module';
 
 
 @Module({
@@ -55,6 +56,7 @@ import { CheckoutModule } from './checkout/checkout.module';
     CartModule,
     WishlistModule,
     VariantModule,
+    RecommenderModule,
     TagModule,
     WarrantyModule,
     GroupModule,

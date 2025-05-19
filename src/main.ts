@@ -19,6 +19,7 @@ import { LoggerService } from './logger/logger.service';
 import { BadRequestExceptionFilter } from './common/exception-filters/bad-request.exceptipon';
 import { HttpExceptionFilter } from './common/exception-filters/http.exception-filter';
 import { TypeOrmExceptionFilter } from './common/exception-filters/typeorm-exception.filter';
+import { Neo4jExceptionFilter } from './common/exception-filters/neo4j-exception.filter';
 
 import 'reflect-metadata';
 
@@ -54,6 +55,7 @@ async function bootstrap() {
   app.useGlobalFilters(new BadRequestExceptionFilter(logger));
   app.useGlobalFilters(new HttpExceptionFilter(logger));
   app.useGlobalFilters(new TypeOrmExceptionFilter(logger));
+  app.useGlobalFilters(new   Neo4jExceptionFilter(logger));
 
   if (process.env.NODE_ENV !== "prod") {
 

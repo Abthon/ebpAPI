@@ -10,13 +10,15 @@ import { LoggerModule } from '../logger/logger.module';
 import { ProductPicture } from 'src/common/entities/product_picture.entity';
 import { FileDraft } from 'src/common/entities/file_draft.entity';
 import { Variant } from 'src/common/entities/variant.entity';
+import { RecommenderModule } from 'src/recommender/recommender.module';
 
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Product, Group, Option, Variant, ProductPicture, FileDraft]),
     ShopModule,
-    LoggerModule
+    LoggerModule,
+    RecommenderModule
   ],
   controllers: [ProductController],
   providers: [ProductService],

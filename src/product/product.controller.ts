@@ -12,10 +12,15 @@ import { MoveFolderInterceptor } from 'src/common/interceptors/move-file.interce
 import { Final_Files_Dir, Tmp_Files_Dir, ValidFolders } from 'src/common/constants';
 import { DeleteExistingFolderInterceptor } from 'src/common/interceptors/delete-file.interceptor';
 import { FeatureProductDto } from './_dto/isFeatured-product.dto';
+import { RecommenderService } from 'src/recommender/recommender.service';
+import { Actions } from 'src/recommender/_edges';
 
 @Controller('products')
 export class ProductController {
-  constructor(private readonly productService: ProductService) {}
+  constructor(
+    private readonly productService: ProductService,
+      private readonly recService: RecommenderService
+  ) {}
 
   @Post()
   @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
@@ -46,7 +51,16 @@ export class ProductController {
     @Param('id') id: string,
     @Query() queryParams: FindOneQueryParams
   ) {
-    return this.productService.findOne(id, queryParams);
+
+    // TODO: Uncomment this when optional guard is ready
+    // await this.recService.createProductWithAction({
+    //   action: Actions.TO_VIEW,
+    //   productId: id,
+    //   isVariant: false,
+    //   // userId: user.id
+    // });
+
+    return await this.productService.findOne(id, queryParams);
   }
 
   @Patch(':id')
