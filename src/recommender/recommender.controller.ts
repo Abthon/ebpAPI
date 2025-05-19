@@ -1,45 +1,14 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { RecommenderService } from './recommender.service';
-import { IsEnum, IsString } from 'class-validator';
+import { IsEnum, IsString, IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Actions } from './_edges';
+import { ProductWithActionNodeDto, SessionNodeDto } from './_nodes';
 
-class productWithActionDto {
-  @ApiProperty()
-  @IsString()
-  productId: string;
-
-  @ApiProperty()
-  @IsString()
-  sessionId: string;
-
-  @ApiProperty()
-  @IsEnum(Actions)
-  action: Actions;
-
-  @ApiProperty()
-  @IsString()
-  userId: string;
-
-}
-
-
-class createsessionDto {
-  @ApiProperty()
-  @IsString()
-  userId: string;
-
-  @ApiProperty()
-  @IsString()
-  sessionId: string;
-
-  timeStamp: Actions;
-
-}
 
 class productIdDto {
-  @ApiProperty()
-  @IsString()
+  @ApiProperty({example: '123e4567-e89b-12d3-a456-426614174000'})
+  @IsUUID()
   productId:string
 }
 
@@ -49,11 +18,10 @@ export class RecommenderController {
 
     @Post("PWA")
     async createProductWithAction(
-      @Body() {productId, action, sessionId, userId}: productWithActionDto,
+      @Body() {productId, action, userId}: ProductWithActionNodeDto,
     ) {
       return await this.recommenderService.createProductWithAction(
         {
-          sessionId, 
           action,
           productId,
           userId
@@ -62,9 +30,9 @@ export class RecommenderController {
 
     @Post("SESSION")
     async createSession(
-      @Body() {userId, sessionId}: createsessionDto,
+      @Body() {userId}: SessionNodeDto,
     ) {
-      return await this.recommenderService.createSession({sessionId, userId});
+      return await this.recommenderService.createOrReturnSession({userId});
     }
 
     @Post("cooccurance")

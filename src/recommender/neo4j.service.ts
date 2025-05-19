@@ -2,6 +2,7 @@ import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import neo4j, { Driver, Session, Result } from 'neo4j-driver';
 import { LoggerService } from 'src/logger/logger.service';
+import SessionUserUniqueContraintCypher from './cypher/constraints/SessionUserUniqueContraint.cypher';
 
 @Injectable()
 export class Neo4jService implements OnModuleInit, OnModuleDestroy {
@@ -37,25 +38,26 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
   async runQuery(cypher: string, params: Record<string, any> = {}): Promise<Result> {
     const session = this.getSession();
 
-    try {
-      const result = await session.run(cypher, params);
-      return result;
-    } catch (error) {
-      console.error('Error running Cypher query:', error);
-      throw new Error('Failed to execute Cypher query');
-    } finally {
-      await session.close(); // Always close the session after the query
+      try {
+        return await session.run(cypher, params);
+      } catch (error) {
+        this.logger.error('Error running Cypher query:', error);
+        throw error;
+        throw new Error('Failed to execute Cypher query');
+      } finally {
+        await session.close(); // Always close the session after the query
+      }
     }
-  }
+    catch (error) {
+      this.logger.error('Error in Neo4jService:', error);
+      throw error;
+    }
+
 
     private async setupConstraints() {
     this.logger.log('Applying Neo4j constraints...');
     const constraints = [
-      `
-        CREATE CONSTRAINT session_user_unique IF NOT EXISTS
-        FOR (s:Session)
-        REQUIRE (s.sessionId, s.userId) IS UNIQUE
-      `
+      SessionUserUniqueContraintCypher(),
     ];
 
     for (const cypher of constraints) {

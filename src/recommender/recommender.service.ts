@@ -2,11 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { Neo4jService } from './neo4j.service';
 import { LoggerService } from 'src/logger/logger.service';
 import { ConfigService } from '@nestjs/config';
-import { ProductWithActionNode, SessionNode } from './_nodes';
+import { ProductWithActionNodeDto, SessionNodeDto } from './_nodes';
 import { Product } from 'src/common/entities/product.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-
+import createProductWithActionCypher from './cypher/createProductWithAction.cypher';
+import createOrReturnSessionCypher from './cypher/createOrReturnSession.cypher';
+import calculateProductCoOccurrenceCypher from './cypher/calculateProductCoOccurrence.cypher';
+import relatedCypher from './cypher/related.cypher';
+import recommendCypher from './cypher/recommend.cypher';
+import trendingCypher from './cypher/trending.cypher';
 @Injectable()
 export class RecommenderService {
 
@@ -22,18 +27,14 @@ export class RecommenderService {
     // !(:User)-[:STARTED]->(:Session)-[:ACTION]->(:Product)
 
     // Create Session Node
-    async createSession(session: SessionNode) {
-        const query = `
-        MERGE (u:User {userId: $userId})
-        MERGE (s:Session {sessionId: $sessionId, userId: $userId})
-            ON CREATE SET s.timestamp = $timestamp
-        MERGE (u)-[:STARTED]->(s)
-        RETURN s
-        `
-        const params: SessionNode = { 
+    async createOrReturnSession(session: SessionNodeDto) {
+
+        session = await SessionNodeDto.validate(session);
+        const query = createOrReturnSessionCypher();
+        const params: SessionNodeDto = { 
             sessionId: session.sessionId, 
             userId:session.userId, 
-            timestamp: Date.now().toString() 
+            timestamp: session.timestamp
         };
         try{
             const result = await this.njService.runQuery(query, params);
@@ -43,71 +44,58 @@ export class RecommenderService {
         }
         catch(error) {
             this.logger.error("Failed to creare a session")
-            throw new Error('Session creation failed'); 
+            // throw new Error('Session creation failed'); 
+            throw error;
         }
     }
 
-    async createProductWithAction(product: ProductWithActionNode) {
+    async createProductWithAction(product: ProductWithActionNodeDto) {
     
         try {
-            const result = await this.createSession({
+            product = await ProductWithActionNodeDto.validate(product);
+
+            const result = await this.createOrReturnSession({
             sessionId: product.sessionId,
             userId: product.userId,
-            timestamp: Date.now().toString(),
-            })
-            
-            const query = `
-            MERGE (p:Product {productId: $productId})
-            MERGE (s:Session {sessionId: $sessionId})
-            MERGE (s)-[r:${product.action}]->(p)
-            ON CREATE SET r.timestamp = $timestamp, r.counter = 1
-            ON MATCH SET r.counter = r.counter + 1, r.timestamp = $timestamp
-            `;
+            timestamp: product.timestamp,
+            }) 
 
-            const params: ProductWithActionNode = { 
+            const query = createProductWithActionCypher({action:product.action})
+            
+            const data: ProductWithActionNodeDto = {
+                userId: product.userId,
                 productId: product.productId, 
                 sessionId: result.sessionId, 
-                timestamp: Date.now().toString() 
+                timestamp: product.timestamp,
+                action: product.action
             };
+            const params = await ProductWithActionNodeDto.validate(data)
     
             return await this.njService.runQuery(query, params);
         }
         catch(e){
             this.logger.error("Failed to create product with action", e)
-            throw new Error(e.message)
+            // throw new Error(e.message)
+            throw e;
         }
     }
 
     async calculateProductCoOccurrence() {
         try {
             // This query aggregates all product pairs appearing in the same session
-            const query = `
-                MATCH (s:Session)-[]->(p1:Product),
-                    (s)-[]->(p2:Product)
-                WHERE id(p1) < id(p2)  // Avoid self-pairing or duplicate pairs
-                WITH p1, p2, COUNT(s) AS coOccurrenceCount
-                MERGE (p1)-[r:IN_SAME_SESSION_WITH]->(p2)
-                ON CREATE SET r.coOccurrence = coOccurrenceCount
-                ON MATCH SET r.coOccurrence = r.coOccurrence + coOccurrenceCount
-            `;
+            const query = calculateProductCoOccurrenceCypher()
             //Update co-occurrence across all sessions
             await this.njService.runQuery(query, {});
         } catch (e) {
             this.logger.error("Failed to calculate product co-occurrence", e);
-            throw new Error(e.message);
+            // throw new Error(e.message);
+            throw e;
         }
     }
 
     async related(productId: string){
         try{
-            const query =`
-            MATCH (p:Product {productId: $productId})-[]->(recommendedProduct:Product)
-            WHERE p <> recommendedProduct 
-            RETURN recommendedProduct.productId AS recommendedProduct
-            // , SUM(r.coOccurrence) AS coOccurrenceCount
-            // ORDER BY coOccurrenceCount DESC
-            LIMIT 10;
-            `
+            const query = relatedCypher();
             const params = {
                 productId: productId
             }
@@ -119,24 +107,13 @@ export class RecommenderService {
 
         }
         catch(e){
-
+            throw e
         }
     }
 
         async recommend(userId: string){
         try{
-            const query =`
-            MATCH (:User {userId: $userId})-[]->(s:Session)-[]->(p:Product)
-            WITH DISTINCT p, $userId AS userId
-            MATCH (otherSession:Session)-[]->(p)
-            WHERE otherSession.userID <> userId
-            MATCH (otherSession)-[]->(rec:Product)
-            WHERE rec <> p
-            RETURN rec.productId AS recommendedProduct
-            //  COUNT(*) AS coOccurrenceCount
-            // ORDER BY coOccurrenceCount DESC
-            LIMIT 10
-            `
+            const query = recommendCypher() 
             const params = {
                 userId: userId
             }
@@ -148,20 +125,13 @@ export class RecommenderService {
 
         }
         catch(e){
-
+            throw e;
         }
     }
 
     async trending(){
         try{
-        const query =`
-        WITH datetime().epochMillis AS now
-        MATCH (s:Session)-[]->(p:Product)
-        WHERE toInteger(s.timestamp) >= now - 86400000 // last 24 hours
-        RETURN p.productId AS trendingProduct, COUNT(*) AS interactions
-        ORDER BY interactions DESC
-        LIMIT 10
-        `
+            const query = trendingCypher()
 
             const result = await this.njService.runQuery(query, {});
             console.log({result:result.records.keys})
@@ -170,45 +140,44 @@ export class RecommenderService {
             return recommendations;  // return session node props
         }
         catch(e){
-
+            throw e;
         }
     }
 
     async enrichProductList(inputProductIds: string[], minCount = 10): Promise<Product[]> {
-  const placeholders = inputProductIds.map(() => '?').join(',');
-  const params: any[] = [];
+        const placeholders = inputProductIds.map(() => '?').join(',');
+        const params: any[] = [];
 
-  let sql: string;
+        let sql: string;
 
-  if (inputProductIds.length === 0) {
-    // Case: No input — just fetch random products
-    sql = `
-      SELECT * FROM product
-      ORDER BY RAND()
-      LIMIT ?
-    `;
-    params.push(minCount);
-  } else {
-    // Case: Input provided — combine with random fillers
-    const fillerCount = Math.max(0, minCount - inputProductIds.length);
+        if (inputProductIds.length === 0) {
+            // Case: No input — just fetch random products
+            sql = `
+            SELECT * FROM product
+            ORDER BY RAND()
+            LIMIT ?
+            `;
+            params.push(minCount);
+        } else {
+            // Case: Input provided — combine with random fillers
+            const fillerCount = Math.max(0, minCount - inputProductIds.length);
 
-    sql = `SELECT * FROM product WHERE product_id IN (${placeholders})`;
-    params.push(...inputProductIds);
+            sql = `SELECT * FROM product WHERE product_id IN (${placeholders})`;
+            params.push(...inputProductIds);
 
-    if (fillerCount > 0) {
-      sql += `
-        UNION ALL
-        SELECT * FROM product
-        WHERE product_id NOT IN (${placeholders})
-        ORDER BY RAND()
-        LIMIT ?
-      `;
-      params.push(...inputProductIds, fillerCount);
+            if (fillerCount > 0) {
+            sql += `
+                UNION ALL
+                SELECT * FROM product
+                WHERE product_id NOT IN (${placeholders})
+                ORDER BY RAND()
+                LIMIT ?
+            `;
+            params.push(...inputProductIds, fillerCount);
+            }
+        }
+        return await this.productRepo.query(sql, params);
     }
-  }
-
-  return await this.productRepo.query(sql, params);
-}
 
 
     // async enrichProductList(inputProductIds: string[], minCount = 10): Promise<Product[]> {
