@@ -1,3 +1,4 @@
+// TODO: Might remove this file in the future, nothing in this is in use yet
 export interface ViewedAtRelationship {
     timestamp: string; // Timestamp when the product was viewed
 }
