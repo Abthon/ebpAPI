@@ -1,6 +1,8 @@
-export default ({action}) => 
+import { Actions } from "../_edges";
+
+export default async ({action}: {action:Actions}) => 
 `
-MERGE (p:Product {productId: $productId})
+MERGE (p:Product {productId: $productId, isVariant: $isVariant })
 MERGE (s:Session {sessionId: $sessionId})
 MERGE (s)-[r:${action}]->(p)
 ON CREATE SET 

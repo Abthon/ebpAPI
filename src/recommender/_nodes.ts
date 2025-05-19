@@ -1,4 +1,4 @@
-import { IsEnum, IsUUID, validateOrReject } from "class-validator";
+import { IsBoolean, IsEnum, IsNotEmpty, IsUUID, validateOrReject } from "class-validator";
 import { Actions } from "./_edges";
 import { ApiProperty } from "@nestjs/swagger";
 import { plainToInstance } from "class-transformer";
@@ -44,12 +44,17 @@ export class SessionNodeDto {
 export class ProductWithActionNodeDto extends SessionNodeDto {
 
     @ApiProperty({example: '123e4567-e89b-12d3-a456-426614174000'})
+    @IsNotEmpty()
     @IsUUID()
     productId: string;
+
+    @ApiProperty({example: '123e4567-e89b-12d3-a456-426614174000'})
+    @IsBoolean()
+    isVariant?: Boolean;
     
     @ApiProperty({example: Actions.TO_VIEW})
     @IsEnum(Actions)
-    action?: Actions;
+    action: Actions;
 
     static async validate(data: unknown): Promise<ProductWithActionNodeDto> {
         const instance = plainToInstance(ProductWithActionNodeDto, data);

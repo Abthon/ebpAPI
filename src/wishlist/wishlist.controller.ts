@@ -6,16 +6,29 @@ import { AdminJwtAuthGuard, UserJwtAuthGuard } from '../common/guard/jwt-auth.gu
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../common/middlewares/api-features.dto';
 import { TokenPayload } from 'src/common/constants';
 import { CurrentUser } from 'src/common/decorators/get-user-decorator';
+import { RecommenderService } from 'src/recommender/recommender.service';
+import { Actions } from 'src/recommender/_edges';
 
 @Controller('wishlist')
 export class WishlistController {
-  constructor(private readonly wishlistService: WishlistService) {}
+  constructor(
+    private readonly wishlistService: WishlistService,
+    private readonly recService: RecommenderService
+  ) {}
 
   @Post()
   @UseGuards(UserJwtAuthGuard)
-  create(
+  async create(
     @CurrentUser() user: TokenPayload,
     @Body() createWishlistDto: CreateWishlistDto) {
+
+    await this.recService.createProductWithAction({
+      action: Actions.TO_WISHLIST,
+      productId: createWishlistDto?.product ? createWishlistDto.product :  createWishlistDto?.variant,
+      isVariant: !!createWishlistDto?.variant,
+      userId: user.id
+    });
+
     return this.wishlistService.addToWishlist(user.id, createWishlistDto);
   }
 

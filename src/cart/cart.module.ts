@@ -6,11 +6,13 @@ import { Variant } from '../common/entities/variant.entity';
 import { CartController } from './cart.controller';
 import { CartService } from './cart.service';
 import { LoggerModule } from '../logger/logger.module';
+import { RecommenderModule } from 'src/recommender/recommender.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Cart, Product, Variant]),
-    LoggerModule
+    LoggerModule,
+    RecommenderModule
   ],
   controllers: [CartController],
   providers: [CartService],

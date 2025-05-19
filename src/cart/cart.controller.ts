@@ -6,10 +6,15 @@ import { UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../common/middlewares/api-features.dto';
 import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 import { TokenPayload } from 'src/common/constants';
+import { RecommenderService } from 'src/recommender/recommender.service';
+import { Actions } from 'src/recommender/_edges';
 
 @Controller('cart')
 export class CartController {
-  constructor(private readonly cartService: CartService) {}
+  constructor(
+    private readonly cartService: CartService,
+    private readonly recService: RecommenderService
+  ) {}
 
 
   @Get()
@@ -29,10 +34,18 @@ export class CartController {
 
   @Post()
   @UseGuards(UserJwtAuthGuard)
-  create(
+  async create(
     @CurrentUser() user: TokenPayload,
     @Body() createCartDto: CreateCartDto) {
-    return this.cartService.addToCart(user.id,createCartDto);
+    
+    await this.recService.createProductWithAction({
+      action: Actions.TO_CART,
+      productId: createCartDto?.product ? createCartDto.product :  createCartDto?.variant,
+      isVariant: !!createCartDto?.variant,
+      userId: user.id
+    });
+
+    return await this.cartService.addToCart(user.id,createCartDto);
   }
 
   @Patch(':id')
@@ -53,7 +66,8 @@ export class CartController {
 
   @Delete(':id')
   @UseGuards(UserJwtAuthGuard)
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string) {
+
     return this.cartService.remove(id);
   }
 

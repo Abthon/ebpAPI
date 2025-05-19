@@ -8,11 +8,11 @@ export interface CoViewedRelationship {
 }
 
 export enum Actions {
-    TO_VIEW = 'VIEWED',
-    CO_VIEWED = 'CO_VIEWED',
-    TO_CART = 'ADDED_TO_CART',
+    TO_VIEW = 'VIEWED✅',
+    CO_VIEWED = 'CO_VIEWED✅',
+    TO_CART = 'ADDED_TO_CART✅',
+    TO_WISHLIST = 'ADDED_TO_WISHLIST✅',
     REMOVE_CART = 'REMOVED_FROM_CART',
-    TO_WISHLIST = 'ADDED_TO_WISHLIST',
     REMOVE_WISHLIST = 'REMOVED_FROM_WISHLIST',
 }
 

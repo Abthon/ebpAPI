@@ -52,6 +52,7 @@ export class RecommenderService {
     async createProductWithAction(product: ProductWithActionNodeDto) {
     
         try {
+
             product = await ProductWithActionNodeDto.validate(product);
 
             const result = await this.createOrReturnSession({
@@ -59,24 +60,24 @@ export class RecommenderService {
             userId: product.userId,
             timestamp: product.timestamp,
             }) 
-
-            const query = createProductWithActionCypher({action:product.action})
             
             const data: ProductWithActionNodeDto = {
                 userId: product.userId,
-                productId: product.productId, 
+                productId: product?.productId, 
+                isVariant: !!product?.isVariant,
                 sessionId: result.sessionId, 
                 timestamp: product.timestamp,
                 action: product.action
             };
-            const params = await ProductWithActionNodeDto.validate(data)
+            const param = await ProductWithActionNodeDto.validate(data)
     
-            return await this.njService.runQuery(query, params);
+            return await this.njService.runQuery(
+                await createProductWithActionCypher({action:product.action}), 
+                param
+            );
         }
         catch(e){
-            this.logger.error("Failed to create product with action", e)
-            // throw new Error(e.message)
-            throw e;
+            await this.logger.error("Failed to create product with action", e)
         }
     }
 

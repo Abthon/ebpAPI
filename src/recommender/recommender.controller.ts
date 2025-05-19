@@ -18,12 +18,13 @@ export class RecommenderController {
 
     @Post("PWA")
     async createProductWithAction(
-      @Body() {productId, action, userId}: ProductWithActionNodeDto,
+      @Body() {productId, isVariant, action, userId}: ProductWithActionNodeDto,
     ) {
       return await this.recommenderService.createProductWithAction(
         {
           action,
           productId,
+          isVariant,
           userId
         });
     }

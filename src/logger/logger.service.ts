@@ -23,11 +23,11 @@ export class LoggerService {
     this.ip = ip
   }
 
-  log(message: string) {
+  async log(message: string) {
     logger.info(message, { context: this.context, user:this.user, ip:this.ip });
   }
 
-  error(messageOrError?: string | Error, error?: Error) {
+  async error(messageOrError?: string | Error, error?: Error) {
     let message: string | undefined;
     let trace: string | null = null;
   
@@ -42,11 +42,11 @@ export class LoggerService {
     logger.error(message, { context: this.context, user:this.user, ip:this.ip , trace });
   }
 
-  warn(message: string) {
+  async warn(message: string) {
     logger.warn(message, { context: this.context, ip:this.ip , user:this.user });
   }
 
-  debug(message: string) {
+  async debug(message: string) {
     logger.debug(message, { context: this.context, ip:this.ip , user:this.user });
   }
 
