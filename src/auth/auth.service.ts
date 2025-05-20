@@ -314,39 +314,6 @@ export class AuthService {
     }
   }
 
-    async refresh(userToken: TokenPayload, firebaseToken:string) {
-
-    try{
-      const type = userToken.type;
-
-      const repo = await this.getRepo(type);
-
-      const user = await repo.findOneOrFail({
-        where: { id: userToken.id },
-      });
-
-      if (!user) throw new NotFoundException('User not found');
-
-
-      const [accessToken, refreshToken, expiresAccessToken, expiresRefreshToken] =
-      this._generateTokens({
-        id: user.id,
-        type,
-        status: user.status,
-      });
-
-      user.refreshToken = refreshToken;
-      user.firebaseToken = firebaseToken;
-    
-      await repo.save(user);
-
-      return { user, accessToken, refreshToken };
-
-    } catch (error) {
-      this.logger.error(error);
-      throw error;
-    }
-  }
 
   async loginAdmin(email: string, password: string , firebaseToken: string) {
 
@@ -457,14 +424,14 @@ export class AuthService {
 
     if (!user) throw new NotFoundException('User not found');
 
-    // user.refreshToken = null;
+    user.refreshToken = null;
     // user.OTP = null;
     // user.OTPExpires = null;
-    // user.firebaseToken = null;
+    user.firebaseToken = null;
 
-    // await repo.save(user);
+    await repo.save(user);
 
-    // return 'You have successfully logged out';
+    return 'You have successfully logged out';
   }
 
       async refresh(userToken: TokenPayload, firebaseToken:string) {
