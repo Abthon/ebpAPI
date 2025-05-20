@@ -19,7 +19,7 @@ import { Actions } from 'src/recommender/_edges';
 export class ProductController {
   constructor(
     private readonly productService: ProductService,
-      private readonly recService: RecommenderService
+    private readonly recService: RecommenderService
   ) {}
 
   @Post()
@@ -103,6 +103,18 @@ export class ProductController {
     @Body() featuredProductDto: FeatureProductDto
   ) {
     return this.productService.update(id, featuredProductDto);
+  }
+
+  @Get("related/:productId")
+  async related(
+    @Param("productId") id: string
+  ) {
+    return await this.recService.related(id);
+  }
+
+  @Get("trending")
+  async trending() {
+    return await this.recService.trending();
   }
 
 
