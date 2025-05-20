@@ -11,6 +11,7 @@ import { AuthEnforcedQueryParams } from 'src/common/decorators/auth-enforced-que
 import { CartService } from 'src/cart/cart.service';
 import { WishlistService } from 'src/wishlist/wishlist.service';
 import { CheckoutService } from 'src/checkout/checkout.service';
+import { RecommenderService } from 'src/recommender/recommender.service';
 
 @Controller('user')
 export class UserController {
@@ -20,7 +21,7 @@ export class UserController {
     private readonly cartService: CartService,
     private readonly wishlistService: WishlistService,
     private readonly checkoutService: CheckoutService,
-  
+    private readonly recService: RecommenderService,
   ) {}
   
   @Get('me')
@@ -111,6 +112,14 @@ export class UserController {
     @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
   ) {
     return this.checkoutService.findOne(queryParams);
+  }
+
+  @Get("for-you")
+  @UseGuards(UserJwtAuthGuard)
+  async recommend(
+    @CurrentUser() user: TokenPayload,
+  ) {
+    return await this.recService.recommend(user.id);
   }
 
   @ApiFindOneQueryParams([
