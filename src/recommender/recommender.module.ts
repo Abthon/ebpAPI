@@ -9,5 +9,6 @@ import { Product } from 'src/common/entities/product.entity';
   imports:[TypeOrmModule.forFeature([Product])],
   controllers: [RecommenderController],
   providers: [RecommenderService, Neo4jService],
+  exports: [RecommenderService]
 })
 export class RecommenderModule {}
