@@ -1,3 +1,4 @@
+import { getMetadataArgsStorage } from 'typeorm';
 import {  BadRequestException } from '@nestjs/common';
 import { FindAllQueryParams, FindOneQueryParams } from './api-features.dto';
 
@@ -177,6 +178,20 @@ export class APIFeatures {
     }
     return this;
   }
+  // TODO: might use this to pass through eager relations 
+  applyEagerRelations<T>(query, entityClass: new () => T, alias: string) {
+    const metadata = getMetadataArgsStorage();
+    const relations = metadata.relations.filter(
+      (r) => r.target === entityClass && r.options?.eager
+    );
+
+    for (const rel of relations) {
+      query.leftJoinAndSelect(`${alias}.${rel.propertyName}`, rel.propertyName);
+    }
+
+    return query;
+  }
+
 
   async getMany({useCache = false} = {}) {
     // console.log(this.queryParams)
@@ -188,6 +203,8 @@ export class APIFeatures {
     this.paginate();
 
     // if (useCache) this.query.cache('cache_getMany', 60000); // Cache for 60 seconds
+
+    // this.query = this.applyEagerRelations(this.query, Checkout, 'checkout');
 
     const data = await this.query.getMany()
     const totalItems = await this.query.getCount()
