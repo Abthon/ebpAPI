@@ -38,7 +38,7 @@ export class CartController {
     @CurrentUser() user: TokenPayload,
     @Body() createCartDto: CreateCartDto) {
     
-    await this.recService.createProductWithAction({
+    this.recService.createProductWithAction({
       action: Actions.TO_CART,
       productId: createCartDto?.product ? createCartDto.product :  createCartDto?.variant,
       isVariant: !!createCartDto?.variant,
