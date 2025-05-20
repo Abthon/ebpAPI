@@ -31,14 +31,14 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
     return this.driver.close();
   }
 
-  private getSession(): Session {
+  private async getSession(): Promise<Session> {
     return this.driver.session();
   }
 
   async runQuery(cypher: string, params: Record<string, any> = {}): Promise<Result> {
-    const session = this.getSession();
-
-      try {
+   try { 
+     const session = await this.getSession();
+     try {
         return await session.run(cypher, params);
       } catch (error) {
         this.logger.error('Error running Cypher query:', error);

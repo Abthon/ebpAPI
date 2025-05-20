@@ -36,7 +36,7 @@ export class ProductService {
       
       if(createProductDto.uploadUuid){
 
-        const draftFiles = await this.fileDraftRepository.find({
+        draftFiles = await this.fileDraftRepository.find({
         where: { uploadUuid: createProductDto.uploadUuid },
         });
        if (!draftFiles.length)   throw new NotFoundException('No uploaded draft images found.');
