@@ -53,7 +53,7 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
       throw error;
     }
 
-
+  }
     private async setupConstraints() {
     this.logger.log('Applying Neo4j constraints...');
     const constraints = [
