@@ -111,11 +111,11 @@ export class ProductController {
   ) {
     return await this.recService.related(id);
   }
-
-  @Get("trending")
-  async trending() {
-    return await this.recService.trending();
-  }
+  // TODO: Query not ready yet 
+  // @Get("trending")
+  // async trending() {
+  //   return await this.recService.trending();
+  // }
 
 
   @Delete(':id')

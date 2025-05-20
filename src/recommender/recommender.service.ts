@@ -52,7 +52,7 @@ export class RecommenderService {
     async createProductWithAction(product: ProductWithActionNodeDto) {
     
         try {
-
+            this.logger.log("Creating product with action");
             product = await ProductWithActionNodeDto.validate(product);
 
             const result = await this.createOrReturnSession({
@@ -71,6 +71,7 @@ export class RecommenderService {
             };
             const param = await ProductWithActionNodeDto.validate(data)
     
+            this.logger.log("Created product with action");
             return await this.njService.runQuery(
                 await createProductWithActionCypher({action:product.action}), 
                 param
