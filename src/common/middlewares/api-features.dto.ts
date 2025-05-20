@@ -62,7 +62,7 @@ export class FindAllQueryParams<T=any> {
   @IsNumberString()
   page?: string;
 
-  options: FindManyOptions<T> | FindOneOptions<T>
+  // options: FindManyOptions<T> | FindOneOptions<T>
 }
 
 export class FindOneQueryParams<T=any> {
@@ -97,7 +97,7 @@ export class FindOneQueryParams<T=any> {
 
   page?: string;
 
-  options: FindOneOptions<T>
+  // options: FindOneOptions<T>
 }
 
 export function ApiFindOneQueryParams(guards: any[] = []) {
