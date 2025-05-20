@@ -104,7 +104,7 @@ export class RecommenderService {
             const result = await this.njService.runQuery(query, params);
             const related = result.records.map(record => record.get('recommendedProduct'));
 
-            return related;
+            return await this._enrichProductList(related);
 
         }
         catch(e){
@@ -121,7 +121,7 @@ export class RecommenderService {
         const result = await this.njService.runQuery(query, params);
         const recommendations = result.records.map(record => record.get('recommendedProduct'));
 
-        return recommendations;
+        return await this._enrichProductList(recommendations);
 
     }
     catch(e){
@@ -135,14 +135,14 @@ export class RecommenderService {
             const result = await this.njService.runQuery(query, {});
             const trending = result.records.map(record => record.get('trendingProduct'));
 
-            return trending;
+            return await this._enrichProductList(trending);
         }
         catch(e){
             throw e;
         }
     }
 
-    async enrichProductList(inputProductIds: any[], minCount = 10): Promise<Product[]> {
+    private async _enrichProductList(inputProductIds: any[], minCount = 10): Promise<Product[]> {
         
         const placeholders = inputProductIds.map(() => '?').join(',');
         const params: any[] = [];
