@@ -1,11 +1,13 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { VariantService } from './variant.service';
-import { UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
+import { OptionalJwtAuthGuard, UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams } from '../../common/middlewares/api-features.dto';
 import { CreateVariantDto } from '../_dto/create-variant.dto';
 import { UpdateVariantDto } from '../_dto/update-variant.dto';
 import { RecommenderService } from 'src/recommender/recommender.service';
 import { Actions } from 'src/recommender/_edges';
+import { CurrentUser } from 'src/common/decorators/get-user-decorator';
+import { TokenPayload } from 'src/common/constants';
 
 
 @Controller('variants')
@@ -26,17 +28,22 @@ export class VariantController {
   }
 
   @Get(':id')
+  @UseGuards(OptionalJwtAuthGuard)
   async findOne(
     @Param('id') id: string,
+    @CurrentUser() user: TokenPayload,
     @Query() queryParams: FindOneQueryParams
   ) {
-    // TODO: Uncomment this when optional guard is ready
-    // this.recService.createProductWithAction({
-    //   action: Actions.TO_VIEW,
-    //   productId: id,
-    //   isVariant: true,
-    //   // userId: user.id
-    // });
+    
+    if (user?.id) {
+    // console.log("user id", user.id);
+    this.recService.createProductWithAction({
+      action: Actions.TO_VIEW,
+      productId: id,
+      isVariant: true,
+      userId: user.id
+    });
+    }
 
     return await this.variantService.findOne(id, queryParams);
   }
