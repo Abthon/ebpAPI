@@ -53,7 +53,7 @@ export class ProductController {
   ) {
 
     // TODO: Uncomment this when optional guard is ready
-    // await this.recService.createProductWithAction({
+    // this.recService.createProductWithAction({
     //   action: Actions.TO_VIEW,
     //   productId: id,
     //   isVariant: false,

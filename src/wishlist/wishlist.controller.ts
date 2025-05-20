@@ -21,7 +21,7 @@ export class WishlistController {
     @CurrentUser() user: TokenPayload,
     @Body() createWishlistDto: CreateWishlistDto) {
 
-    await this.recService.createProductWithAction({
+    this.recService.createProductWithAction({
       action: Actions.TO_WISHLIST,
       productId: createWishlistDto?.product ? createWishlistDto.product :  createWishlistDto?.variant,
       isVariant: !!createWishlistDto?.variant,
