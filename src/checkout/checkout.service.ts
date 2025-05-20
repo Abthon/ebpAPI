@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/co
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Checkout } from 'src/common/entities/checkout.entity';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { CheckoutItem } from 'src/common/entities/checkout_item.entity';
 import { LoggerService } from 'src/logger/logger.service';
 import { FindAllQueryParams, FindOneQueryParams } from '../common/middlewares/api-features.dto';
@@ -22,7 +22,8 @@ export class CheckoutService {
     @InjectRepository(CheckoutItem)
     private readonly checkoutItemRepository: Repository<CheckoutItem>, 
     
-    private readonly logger: LoggerService
+    private readonly logger: LoggerService,
+    private readonly dataSource: DataSource,
   ){}
 
   async create(user: TokenPayload, createCheckoutDto: CreateCheckoutDto): Promise<Checkout> {
@@ -87,6 +88,23 @@ export class CheckoutService {
       return await this.checkoutRepository.save(checkout);
     } catch (error) {
       this.logger.error(`Failed to update status of checkout: ${error.message}`, error.stack);
+      throw error;
+    }
+  }
+
+  async getOrdersForShop(id: string) {
+    try {
+      const products = await this.dataSource.getRepository(CheckoutItem)
+          .createQueryBuilder('ci')
+          .leftJoinAndSelect('ci.product', 'p')
+          .leftJoinAndSelect('ci.checkout', 'c')
+          .leftJoinAndSelect('p.shop', 's')
+          .where('s.id = :id', { id })
+          .getMany();
+      return products;
+    }
+    catch (error) {
+      this.logger.error(`Failed to get orders for shop: ${error.message}`, error.stack);
       throw error;
     }
   }
