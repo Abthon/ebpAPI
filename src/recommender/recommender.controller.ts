@@ -1,8 +1,7 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { RecommenderService } from './recommender.service';
-import { IsEnum, IsString, IsUUID } from 'class-validator';
+import { IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { Actions } from './_edges';
 import { ProductWithActionNodeDto, SessionNodeDto } from './_nodes';
 
 
@@ -40,7 +39,7 @@ export class RecommenderController {
     async cooccurance() {
       return await this.recommenderService.calculateProductCoOccurrence();
     }
-
+    
     @Post("recommend/:id")
     async recommend(
       @Param("id") id: string
@@ -62,11 +61,5 @@ export class RecommenderController {
       return await this.recommenderService.trending();
     }
 
-    @Post('enrich')
-    async enrichProductList(
-      @Body() products: productIdDto[]
-    ){
-      return await this.recommenderService.enrichProductList(products)
-    }
 
 }
