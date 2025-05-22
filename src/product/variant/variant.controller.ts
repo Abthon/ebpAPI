@@ -27,6 +27,13 @@ export class VariantController {
     return this.variantService.findAll(queryParams);
   }
 
+  @Get('populated-variant')
+  populatedVariant(
+    @Query('id') id: string,
+  ){
+    return this.variantService.populatedVariant(id);
+  }
+
   @Get(':id')
   @UseGuards(OptionalJwtAuthGuard)
   async findOne(
