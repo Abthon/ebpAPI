@@ -156,11 +156,8 @@ export class CartService {
     try {
       this.logger.log(`Removing cart item: ${id}`);
       
-      const result = await this.cartRepository.softDelete(id);
+      const result = await this.cartRepository.delete(id);
       
-      if (result.affected === 0) {
-        throw new NotFoundException(`Cart item with ID ${id} not found`);
-      }
       
       this.logger.log(`Cart item with ID ${id} removed successfully`);
     } catch (error) {
