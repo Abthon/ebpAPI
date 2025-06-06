@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, Req } from '@nestjs/common';
 import { CheckoutService } from './checkout.service';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
-import { AdminJwtAuthGuard, OptionalJwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
+import { AdminJwtAuthGuard, OptionalJwtAuthGuard, UserJwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
 import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 import { TokenPayload } from 'src/common/constants';
@@ -43,6 +43,15 @@ export class CheckoutController {
     @Body() chekoutStatusUpdateDto: CheckoutStatusDto
   ) {
     const checkout = await this.checkoutService.statusUpdate(id, chekoutStatusUpdateDto);
+    return checkout
+  }
+
+  @Get('orders/:shopId')
+  @UseGuards(UserJwtAuthGuard)
+  async orders(
+    @Param('shopId') id: string,
+  ) {
+    const checkout = await this.checkoutService.getOrdersForShop(id);
     return checkout
   }
 

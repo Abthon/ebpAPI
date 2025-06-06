@@ -14,8 +14,7 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
       private configService: ConfigService
     ){
     
-    this.driver = neo4j.driver(
-      this.configService.getOrThrow<string>("NEO4J_URI"),
+    this.driver = neo4j.driver(this.configService.getOrThrow<string>("NEO4J_URI"),
       neo4j.auth.basic(
         this.configService.getOrThrow<string>("NEO4J_USER"),
         this.configService.getOrThrow<string>('NEO4J_PASSWORD')
@@ -53,8 +52,8 @@ export class Neo4jService implements OnModuleInit, OnModuleDestroy {
       this.logger.error('Error in Neo4jService:', error);
       throw error;
     }
-  }
 
+  }
     private async setupConstraints() {
     this.logger.log('Applying Neo4j constraints...');
     const constraints = [

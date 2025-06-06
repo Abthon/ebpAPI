@@ -104,22 +104,21 @@ export class Product extends CommonEntity {
   stock: number;
 
   @ApiProperty({ type: () => Shop })
-  @ApiProperty({type: () => Shop})
   @ManyToOne(() => Shop, shop => shop.products)
   @JoinColumn({ name: 'shop' })
   shop: Shop;
   
-  @ApiProperty()
+  @ApiProperty({ type: () => Category })
   @ManyToOne(() => Category, category => category.products)
   @JoinColumn({ name: 'category' })
   category: Category;
 
-  @ApiProperty()
+  @ApiProperty({ type: () => Tag })
   @OneToMany(() => Tag, tag => tag.product, { cascade: true })
   @JoinColumn({})
   tag: Tag[];
 
-  @ApiProperty()
+  @ApiProperty({ type: () => ProductPicture })
   @OneToMany(() => ProductPicture, ProductPicture => ProductPicture.product, { cascade: true})
   @JoinColumn({})
   productPicture: ProductPicture[];

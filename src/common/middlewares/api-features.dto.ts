@@ -2,6 +2,7 @@ import { IsOptional, IsString, IsNumberString } from 'class-validator';
 import { ApiProperty, ApiQuery } from '@nestjs/swagger';
 import { applyDecorators } from '@nestjs/common';
 import { ConditionalGuards } from 'src/common/guard/conditional.guard'
+import { FindManyOptions, FindOneOptions } from 'typeorm';
 
 type Primitive = string | number | boolean | null | undefined;
 
@@ -60,6 +61,8 @@ export class FindAllQueryParams<T=any> {
   @IsOptional()
   @IsNumberString()
   page?: string;
+
+  // options: FindManyOptions<T> | FindOneOptions<T>
 }
 
 export class FindOneQueryParams<T=any> {
@@ -93,6 +96,8 @@ export class FindOneQueryParams<T=any> {
   take?: string;
 
   page?: string;
+
+  // options: FindOneOptions<T>
 }
 
 export function ApiFindOneQueryParams(guards: any[] = []) {

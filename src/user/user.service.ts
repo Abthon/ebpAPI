@@ -51,7 +51,19 @@ export class UserService {
   async findAll(queryParams?: FindAllQueryParams<User>): Promise<User[]> {
     try {
       this.logger.log(`Finding all users with query params: ${JSON.stringify(queryParams)}`);
-      const users = await new APIFeatures(this.userRepo, queryParams).getMany();
+      const users = await new APIFeatures(this.userRepo, 
+        queryParams
+        // 
+        // {
+        // options: {
+        //   select: {id:true},
+        //   relations: ['shops'],
+        //   where: {
+        //     id: 'cb9bf963-cfc7-4928-9d9c-a87b9c4aa126'
+        //   },
+        // },
+      // }
+    ).getMany();
       this.logger.log(`Found users`);
       return users.data;
     } catch (error) {

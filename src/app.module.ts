@@ -22,6 +22,7 @@ import { InventoryModule } from './product/inventory/inventory.module';
 import { CartModule } from './cart/cart.module';
 import { WishlistModule } from './wishlist/wishlist.module';
 import { VariantModule } from './product/variant/variant.module';
+import { RecommenderModule } from './recommender/recommender.module';
 import { TagModule } from './product/tag/tag.module';
 import { WarrantyModule } from './product/warranty/warranty.module';
 import { GroupModule } from './product/group/group.module';

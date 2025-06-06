@@ -5,13 +5,14 @@ import { LoggerService } from '../../logger/logger.service';
 import { CreateVariantDto } from '../_dto/create-variant.dto';
 import { Variant } from 'src/common/entities/variant.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { UpdateVariantDto } from '../_dto/update-variant.dto';
 
 @Injectable()
 export class VariantService {
   constructor(
     private readonly logger: LoggerService,
+    private readonly dataSource: DataSource,
     @InjectRepository(Variant) private variantRepo: Repository<Variant>,
   ) {}
 
@@ -50,6 +51,19 @@ export class VariantService {
       this.logger.error(`Error finding variant with ID: ${id} - ${error.message}`);
       throw error;
     }
+  }
+
+  async populatedVariant(id: string){
+    const variant = await this.dataSource
+      .getRepository(Variant)
+      .createQueryBuilder('v')
+      .leftJoinAndSelect('v.combinations', 'c')
+      .leftJoinAndSelect('c.option', 'o')
+      .leftJoinAndSelect('o.group', 'g')
+      .leftJoinAndSelect('v.product', 'p')
+      .where('v.id = :id', { id })
+      .getOne();
+    return variant
   }
 
   async findAll(queryParams?: FindAllQueryParams<Variant>) {

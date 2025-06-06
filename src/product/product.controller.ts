@@ -2,18 +2,18 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, Us
 import { ProductService } from './product.service';
 import { CreateProductDto } from './_dto/create-product.dto';
 import { UpdateProductDto } from './_dto/update-product.dto';
-import { UserJwtAuthGuard, AdminJwtAuthGuard } from '../common/guard/jwt-auth.guard';
+import { UserJwtAuthGuard, AdminJwtAuthGuard, OptionalJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 import { StatusProductDto } from './_dto/status-product.dto';
-import { TagDto } from './_dto/create-tag.dto';
 import { ShopOwnerCheckOptions } from 'src/common/decorators/shop-owner-check-options.decorator';
 import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
 import { MoveFolderInterceptor } from 'src/common/interceptors/move-file.interceptor';
-import { Final_Files_Dir, Tmp_Files_Dir, ValidFolders } from 'src/common/constants';
+import { Final_Files_Dir, Tmp_Files_Dir, TokenPayload, ValidFolders } from 'src/common/constants';
 import { DeleteExistingFolderInterceptor } from 'src/common/interceptors/delete-file.interceptor';
 import { FeatureProductDto } from './_dto/isFeatured-product.dto';
 import { RecommenderService } from 'src/recommender/recommender.service';
 import { Actions } from 'src/recommender/_edges';
+import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 
 @Controller('products')
 export class ProductController {
@@ -46,20 +46,23 @@ export class ProductController {
   }
 
   @ApiFindOneQueryParams()
+  @UseGuards(OptionalJwtAuthGuard)
   @Get(':id')
   async findOne(
     @Param('id') id: string,
+    @CurrentUser() user: TokenPayload,
     @Query() queryParams: FindOneQueryParams
   ) {
 
-    // TODO: Uncomment this when optional guard is ready
-    // this.recService.createProductWithAction({
-    //   action: Actions.TO_VIEW,
-    //   productId: id,
-    //   isVariant: false,
-    //   // userId: user.id
-    // });
-
+    if (user?.id) {
+      console.log("user id", user.id);
+      this.recService.createProductWithAction({
+        action: Actions.TO_VIEW,
+        productId: id,
+        isVariant: false,
+        userId: user.id
+      });
+    }
     return await this.productService.findOne(id, queryParams);
   }
 
