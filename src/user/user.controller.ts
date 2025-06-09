@@ -1,8 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams } from 'src/common/middlewares/api-features.dto';
+import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 import { TokenPayload } from 'src/common/constants';
 import { AdminJwtAuthGuard, UserJwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
@@ -49,9 +48,10 @@ export class UserController {
   @UseGuards(UserJwtAuthGuard)
   async findOneShop(
     @CurrentUser() _: TokenPayload,
-    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+    @AuthEnforcedQueryParams(FindOneQueryParams) queryParams,
+    @Param('id') id: string
   ) {
-    return this.shopService.findOne(queryParams);
+    return this.shopService.findOne(id, queryParams);
   }
 
   @ApiFindAllQueryParams()
@@ -69,9 +69,10 @@ export class UserController {
   @UseGuards(UserJwtAuthGuard)
   async findOneCart(
     @CurrentUser() _: TokenPayload,
-    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+    @AuthEnforcedQueryParams(FindOneQueryParams) queryParams,
+    @Param('id') id: string
   ) {
-    return this.cartService.findOne(queryParams);
+    return this.cartService.findOne(id, queryParams);
   }
 
   @ApiFindAllQueryParams()
@@ -89,9 +90,10 @@ export class UserController {
   @UseGuards(UserJwtAuthGuard)
   async findOneWishlist(
     @CurrentUser() _: TokenPayload,
-    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+    @AuthEnforcedQueryParams(FindOneQueryParams) queryParams,
+    @Param('id') id: string
   ) {
-    return this.wishlistService.findOne(queryParams);
+    return this.wishlistService.findOne(id, queryParams);
   }
 
   @ApiFindAllQueryParams()
@@ -109,9 +111,10 @@ export class UserController {
   @UseGuards(UserJwtAuthGuard)
   async findOneCheckout(
     @CurrentUser() _: TokenPayload,
-    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+    @AuthEnforcedQueryParams(FindOneQueryParams) queryParams,
+    @Param('id') id: string
   ) {
-    return this.checkoutService.findOne(queryParams);
+    return this.checkoutService.findOne(id, queryParams);
   }
 
   @Get("for-you")
