@@ -5,20 +5,16 @@ import { UpdateGroupDto } from '../_dto/update-group.dto';
 import { UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../../common/middlewares/api-features.dto';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { NonGetGuard } from 'src/common/guard/non-get.guard';
+import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
 
-@Controller('groups')
-@ApiBearerAuth()
+@Controller(':prodId/groups')
+@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
 export class GroupController {
   constructor(private readonly groupService: GroupService) {}
 
-  @Post()
-  @UseGuards(UserJwtAuthGuard)
-  create(@Body() createGroupDto: CreateGroupDto) {
-    return this.groupService.create(createGroupDto);
-  }
 
   @Get()
-
   findAll(@Query() queryParams: FindAllQueryParams) {
     return this.groupService.findAll(queryParams);
   }
@@ -31,15 +27,17 @@ export class GroupController {
     return this.groupService.findOne(id, queryParams);
   }
 
+  @Post()
+  create(@Body() createGroupDto: CreateGroupDto) {
+    return this.groupService.create(createGroupDto);
+  }
 
   @Patch(':id')
-  @UseGuards(UserJwtAuthGuard)
   update(@Param('id') id: string, @Body() updateGroupDto: UpdateGroupDto) {
     return this.groupService.update(id, updateGroupDto);
   }
 
   @Delete(':id')
-  @UseGuards(UserJwtAuthGuard)
   remove(@Param('id') id: string) {
     return this.groupService.remove(id);
   }

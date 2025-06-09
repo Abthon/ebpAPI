@@ -6,8 +6,10 @@ import { UserJwtAuthGuard, AdminJwtAuthGuard } from '../../common/guard/jwt-auth
 import { FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
 import { ShopOwnerCheckOptions } from 'src/common/decorators/shop-owner-check-options.decorator';
+import { NonGetGuard } from 'src/common/guard/non-get.guard';
 
-@Controller('inventory')
+@Controller(':prodId/inventory')
+@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
 export class InventoryController {
   constructor(private readonly inventoryService: InventoryService) {}
 
@@ -27,7 +29,6 @@ export class InventoryController {
   }
 
   @Patch(':id')
-  @UseGuards(UserJwtAuthGuard)
   update(@Param('id') id: string, @Body() updateInventoryDto: UpdateInventoryDto) {
     return this.inventoryService.update(id, updateInventoryDto);
   }

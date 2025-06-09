@@ -7,21 +7,15 @@ import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindO
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ShopOwnerGuard } from '../../common/guard/shopOwner.guard';
 import { ShopOwnerCheckOptions } from '../../common/decorators/shop-owner-check-options.decorator';
+import { NonGetGuard } from 'src/common/guard/non-get.guard';
 
-@Controller('warranties')
+@Controller(':prodId/warranties')
+@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
 @ApiBearerAuth()
 export class WarrantyController {
   constructor(private readonly warrantyService: WarrantyService) {}
 
   @Post()
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({
-    lookupFrom: {
-      entity: 'product',
-      idParam: 'product',
-      pathToUserId: 'shop.user',
-    },
-  })
   @ApiOperation({ summary: 'Create a new warranty' })
   create(@Body() createWarrantyDto: CreateWarrantyDto) {
     return this.warrantyService.create(createWarrantyDto);
@@ -45,29 +39,12 @@ export class WarrantyController {
   }
 
   @Patch(':id')
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({
-    lookupFrom: {
-      entity: 'warranty',
-      idParam: 'id',
-      pathToUserId: 'product.shop.user',
-    },
-  })
   @ApiOperation({ summary: 'Update a warranty' })
   update(@Param('id') id: string, @Body() updateWarrantyDto: UpdateWarrantyDto) {
     return this.warrantyService.update(id, updateWarrantyDto);
   }
 
-
   @Delete(':id')
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({
-    lookupFrom: {
-      entity: 'warranty',
-      idParam: 'id',
-      pathToUserId: 'product.shop.user',
-    },
-  })
   @ApiOperation({ summary: 'Remove a warranty' })
   remove(@Param('id') id: string) {
     return this.warrantyService.remove(id);

@@ -8,9 +8,12 @@ import { RecommenderService } from 'src/recommender/recommender.service';
 import { Actions } from 'src/recommender/_edges';
 import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 import { TokenPayload } from 'src/common/constants';
+import { NonGetGuard } from 'src/common/guard/non-get.guard';
+import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
 
 
-@Controller('variants')
+@Controller(':prodId/variants')
+@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
 export class VariantController {
   constructor(
     private readonly variantService: VariantService,
@@ -27,13 +30,6 @@ export class VariantController {
     return this.variantService.findAll(queryParams);
   }
 
-  @Get('populated-variant')
-  populatedVariant(
-    @Query('id') id: string,
-  ){
-    return this.variantService.populatedVariant(id);
-  }
-
   @Get(':id')
   @UseGuards(OptionalJwtAuthGuard)
   async findOne(
@@ -41,18 +37,16 @@ export class VariantController {
     @CurrentUser() user: TokenPayload,
     @Query() queryParams: FindOneQueryParams
   ) {
-    
-    if (user?.id) {
-    // console.log("user id", user.id);
-    this.recService.createProductWithAction({
-      action: Actions.TO_VIEW,
-      productId: id,
-      isVariant: true,
-      userId: user.id
-    });
-    }
+    if (user?.id) this.recService.createProductWithAction({ action: Actions.TO_VIEW, productId: id, isVariant: true, userId: user.id });
 
     return await this.variantService.findOne(id, queryParams);
+  }
+
+  @Get('populated-variant')
+  populatedVariant(
+    @Query('id') id: string,
+  ){
+    return this.variantService.populatedVariant(id);
   }
 
   @Patch(':id')
@@ -64,7 +58,6 @@ export class VariantController {
   }
 
   @Delete(':id')
-  @UseGuards(UserJwtAuthGuard)
   remove(@Param('id') id: string) {
     return this.variantService.remove(id);
   }

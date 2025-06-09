@@ -1,13 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { CombinationService } from './combination.service';
-import { CreateCombinationDto } from '../_dto/create-combination.dto';
-import { UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams } from '../../common/middlewares/api-features.dto';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ShopOwnerGuard } from '../../common/guard/shopOwner.guard';
-import { ShopOwnerCheckOptions } from '../../common/decorators/shop-owner-check-options.decorator';
+import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
+import { UserJwtAuthGuard } from 'src/common/guard/jwt-auth.guard';
+import { NonGetGuard } from 'src/common/guard/non-get.guard';
 
-@Controller('combinations')
+@Controller(':prodId/combinations')
+@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
 export class CombinationController {
   constructor(private readonly combinationService: CombinationService) {}
 
@@ -24,5 +23,4 @@ export class CombinationController {
   ) {
     return this.combinationService.findOne(id, queryParams);
   }
-
 }

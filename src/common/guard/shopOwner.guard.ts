@@ -10,6 +10,9 @@ import { SHOP_OWNER_CHECK_OPTIONS, ShopOwnerCheckOptionsType } from 'src/common/
 
 @Injectable()
 export class ShopOwnerGuard implements CanActivate {
+  
+  private readonly pathToUserId: string
+
   constructor(
     private readonly dataSource: DataSource,
     private readonly reflector: Reflector,
@@ -31,47 +34,8 @@ export class ShopOwnerGuard implements CanActivate {
       context.getHandler(),
     );
 
-    if (!options) {
-      return true;
-    }
-
-    // 📍 Lookup Mode (for nested relationships like Product -> Shop -> User)
-    if (options.lookupFrom) {
-      const { entity, idParam, pathToUserId } = options.lookupFrom;
-      const repo = this.dataSource.getRepository(entity);
-      const entityId = request.params[idParam];
-
-      if (!entityId) {
-        throw new UnauthorizedException(`Missing ${idParam} in params`);
-      }
-
-      // const relations = pathToUserId.split('.').slice(0, -1);
-      // const relations =
-      //  pathToUserId
-      //  .split('.').join('.'); // In this case, it doesn't need to slice or change anything
-
-      console.log({pathToUserId})
-      const item = await repo.findOne({
-        where: { id: entityId },
-        relations: [pathToUserId]
-      });
-      console.log({item})
-
-      const ownerUserId = pathToUserId
-        .split('.')
-        .reduce((obj: any, key: string) => obj?.[key], item);
-      console.log({item:item.shop.user.id,id:ownerUserId.id,userid:user.id})
-      console.log(ownerUserId.id !== user.id)
-      console.log(!!item)
-      if (!item || ownerUserId.id !== user.id) {
-        throw new UnauthorizedException('You are not authorized to access this resource');
-      }
-
-      return true;
-    }
-
-    // 🧾 Field + Source (simple flat checks)
-    if (options.field && options.source) {
+    // For create
+    if (options && options.field && options.source) {
       const container = request[options.source];
       const shopId = container?.[options.field];
 
@@ -91,8 +55,30 @@ export class ShopOwnerGuard implements CanActivate {
 
       return true;
     }
+    // For everything else
+    else {
 
-    // Default to false if no config
-    throw new UnauthorizedException('Invalid authorization configuration');
+      const repo = this.dataSource.getRepository('product');
+      const entityId = request.params['prodId'];
+      
+      if (!entityId) {
+        throw new UnauthorizedException(`Missing product id in params`);
+      }
+
+      const item = await repo.findOne({
+        where: { id: entityId },
+        relations: [this.pathToUserId]
+      });
+
+      const ownerUserId = this.pathToUserId
+        .split('.')
+        .reduce((obj: any, key: string) => obj?.[key], item);
+
+      if (!item || ownerUserId.id !== user.id) {
+        throw new UnauthorizedException('You are not authorized to access this shop');
+      }
+
+      return true;
+    }
   }
 }
