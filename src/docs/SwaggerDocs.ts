@@ -5,6 +5,7 @@ import { ExamplesObject, OpenAPIObject } from '@nestjs/swagger/dist/interfaces/o
 import { ApiOperation, ApiResponse, ApiBody, ApiParam, ApiConsumes, ApiBearerAuth } from '@nestjs/swagger';
 import { getMetadataStorage } from 'class-validator';
 import { SwaggerConfig } from 'src/common/decorators/swagger-docs.decorator';
+import { PATH_METADATA } from '@nestjs/common/constants';
 
 
 export class SwaggerDocs {
@@ -63,85 +64,85 @@ export class SwaggerDocs {
         this.bearerAuth = true;
       }
 
-        if (types) {
-          // Find the DTO type from the parameters
-          const dtoType = types.find(type => 
-            type && type.name && type.name.includes('Dto')
-          );
-        
-          if (dtoType) {
-            this.updateApiProperties(dtoType);
+      if (types) {
+        // Find the DTO type from the parameters
+        const dtoType = types.find(type => 
+          type && type.name && type.name.includes('Dto')
+        );
+      
+        if (dtoType) {
+          this.updateApiProperties(dtoType);
+          this.bodyConfig = {
+            ...this.bodyConfig,
+            type: dtoType,
+          };
+        } else {
+          // Handle individual parameters in @Body
+          const bodyParams = [];
+          
+          types.forEach((type, index) => {
+            if (type && type.name && type.name !== 'Object' && type.name !== 'String') {
+              // Check if parameter has @Body decorator
+              const metadataKeys = Reflect.getMetadataKeys(target, propertyKey);
+              if (metadataKeys.some(key => key.includes('Body'))) {
+                const paramName = Reflect.getMetadata('body:param', target, propertyKey);
+                bodyParams.push({
+                  name: paramName || `param${index + 1}`,
+                  type: type.name,
+                });
+              }
+            }
+          });
+      
+          if (bodyParams.length > 0) {
+            // Update bodyConfig with extracted parameters
             this.bodyConfig = {
               ...this.bodyConfig,
-              type: dtoType,
+              description: 'Body parameters',
+              examples: {}, // Optional: Add examples if needed
+              properties: bodyParams.reduce((acc, param) => {
+                acc[param.name] = { type: param.type };
+                return acc;
+              }, {}),
             };
-          } else {
-            // Handle individual parameters in @Body
-            const bodyParams = [];
-            
-            types.forEach((type, index) => {
-              if (type && type.name && type.name !== 'Object' && type.name !== 'String') {
-                // Check if parameter has @Body decorator
-                const metadataKeys = Reflect.getMetadataKeys(target, propertyKey);
-                if (metadataKeys.some(key => key.includes('Body'))) {
-                  const paramName = Reflect.getMetadata('body:param', target, propertyKey);
-                  bodyParams.push({
-                    name: paramName || `param${index + 1}`,
-                    type: type.name,
-                  });
-                }
-              }
-            });
-        
-            if (bodyParams.length > 0) {
-              // Update bodyConfig with extracted parameters
-              this.bodyConfig = {
-                ...this.bodyConfig,
-                description: 'Body parameters',
-                examples: {}, // Optional: Add examples if needed
-                properties: bodyParams.reduce((acc, param) => {
-                  acc[param.name] = { type: param.type };
-                  return acc;
-                }, {}),
-              };
-            }
           }
         }
+      }
 
-        // Handle file upload manually if 'multipart/form-data' is used
-        if (this.consumesConfig === 'multipart/form-data') {
-          this.bodyConfig = {
-            description: 'File upload',
-            schema: {
-              type: 'object',
-              properties: {
-                image: {
-                  type: 'string',
-                  format: 'binary',
-                },
+      // Handle file upload manually if 'multipart/form-data' is used
+      if (this.consumesConfig === 'multipart/form-data') {
+        this.bodyConfig = {
+          description: 'File upload',
+          schema: {
+            type: 'object',
+            properties: {
+              image: {
+                type: 'string',
+                format: 'binary',
               },
             },
-          };
-        }
-
+          },
+        };
+      }
+      
       const decorators = [
-        ApiOperation({ summary: this.operationSummary }),
-        this.bearerAuth? ApiBearerAuth():null,
-          // Apply ProtectedEndpoint shorthand if guards are present
-        // this.bearerAuth ? ProtectedEndpoint() : null,  // Add ProtectedEndpoint decorator here
-        ...this.responses.map(({ status, description, examples }) =>
-          ApiResponse({
-            status,
-            description,
-            content: { 'application/json': { examples } }
-          })
-        ),
-        this.bodyConfig ? ApiBody(this.bodyConfig) : null,
-        ...(this.paramConfig?.map(param => ApiParam(param)) || []),
-        this.consumesConfig ? ApiConsumes(this.consumesConfig) : null,
-      ].filter(Boolean);
+      ApiOperation({ summary: this.operationSummary }),
+      this.bearerAuth? ApiBearerAuth():null,
+        // Apply ProtectedEndpoint shorthand if guards are present
+      // this.bearerAuth ? ProtectedEndpoint() : null,  // Add ProtectedEndpoint decorator here
+      ...this.responses.map(({ status, description, examples }) =>
+        ApiResponse({
+          status,
+          description,
+          content: { 'application/json': { examples } }
+        })
+      ),
+      this.bodyConfig ? ApiBody(this.bodyConfig) : null,
+      ...(this.paramConfig?.map(param => ApiParam(param)) || []),
+      this.consumesConfig ? ApiConsumes(this.consumesConfig) : null,
+    ].filter(Boolean);
 
-      return applyDecorators(...decorators)(target, propertyKey, descriptor);
+    return applyDecorators(...decorators)(target, propertyKey, descriptor);
     }
   }
 
@@ -153,7 +154,11 @@ export class SwaggerDocs {
           (exported): exported is Function => typeof exported === 'function',
         );
 
-        if (controllerClass) {
+        if (!controllerClass) continue; 
+
+          const basePath: string = Reflect.getMetadata(PATH_METADATA, controllerClass) || '';
+          const routeParams = (basePath.match(/:([a-zA-Z0-9_]+)/g) || []).map(param => param.slice(1)); // Remove ":" prefix
+
           const methods = Object.getOwnPropertyNames(controllerClass.prototype).filter(
             method => method !== 'constructor',
           );
@@ -164,52 +169,36 @@ export class SwaggerDocs {
               method,
             );
 
-            if (descriptor) {
+            if (!descriptor) continue; 
               // Check for custom swagger documentation
               const customConfig = Reflect.getMetadata(
                 'swagger-doc',
                 descriptor.value
               ) as SwaggerConfig;
 
-              if (customConfig?.skip) {
-                continue; // Skip this method if explicitly marked to skip
-              }
+              if (customConfig?.skip) continue; // Skip this method if explicitly marked to skip
 
-              if (customConfig) {
-                // Use custom configuration
-                const docs = new SwaggerDocs({
-                  operationSummary: customConfig.operationSummary || `${controllerClass.name}.${method}`,
-                  responses: customConfig.responses || [
-                    {
-                      status: 200,
-                      description: 'Success',
-                    },
-                  ],
-                  bodyConfig: customConfig.bodyConfig,
-                  paramConfig: customConfig.paramConfig,
-                  consumesConfig: customConfig.consumesConfig
-                });
+              const paramConfig = [
+                  ...(routeParams.map(param => ({ name: param, type: 'string', description: `Path parameter "${param}" from controller route` }))),
+                  ...(customConfig?.paramConfig || []),
+              ];
 
-                docs.apply()(controllerClass.prototype, method, descriptor);
-              } else {
-                // Use auto-generated documentation
-                const docs = new SwaggerDocs({
-                  operationSummary:`Auto-generated for ${controllerClass.name}.${method}`,
-                  responses:[
-                    {
-                      status: 200,
-                      description: 'Success',
-                    },
-                  ],}
-                );
-
-                docs.apply()(controllerClass.prototype, method, descriptor);
-              }
-
-              Object.defineProperty(controllerClass.prototype, method, descriptor);
-            }
+              const docs = new SwaggerDocs({
+                operationSummary: customConfig?.operationSummary || `Auto-generated for ${controllerClass.name}.${method}`,
+                responses: customConfig?.responses || [
+                  {
+                    status: 200,
+                    description: 'Success',
+                  },
+                ],
+                bodyConfig: customConfig?.bodyConfig,
+                consumesConfig: customConfig?.consumesConfig,
+                paramConfig
+            });              
+           
+            docs.apply()(controllerClass.prototype, method, descriptor);
+            Object.defineProperty(controllerClass.prototype, method, descriptor);
           }
-        }
       } catch (error) {
         console.error(`Error processing controller ${controllerPath}:`, error);
       }
