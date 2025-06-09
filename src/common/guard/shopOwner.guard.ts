@@ -7,6 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { DataSource } from 'typeorm';
 import { SHOP_OWNER_CHECK_OPTIONS, ShopOwnerCheckOptionsType } from 'src/common/decorators/shop-owner-check-options.decorator';
+import { ShopStatus } from '../constants';
 
 @Injectable()
 export class ShopOwnerGuard implements CanActivate {
@@ -22,9 +23,7 @@ export class ShopOwnerGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const user = request.user;
 
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
+    if (!user) throw new UnauthorizedException('User not found');
 
     // Admin bypass
     if (user.type === 'ADMIN') return true;
@@ -52,6 +51,7 @@ export class ShopOwnerGuard implements CanActivate {
       if (!shop || shop.user.id !== user.id) {
         throw new UnauthorizedException('You are not authorized to perform this action');
       }
+      if(shop.status !== ShopStatus.APPROVED) throw new UnauthorizedException(`Your shop status is ${ShopStatus.APPROVED}, contact an admin to make it ${ShopStatus.APPROVED} to continue creating products `)
 
       return true;
     }
