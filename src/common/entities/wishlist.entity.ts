@@ -4,7 +4,8 @@ import {
     ManyToOne,
     CreateDateColumn,
     Index,
-    Unique
+    Unique,
+    Column
   } from "typeorm";
   import { ApiProperty } from '@nestjs/swagger';
   import { CommonEntity } from './common.entity';
@@ -18,8 +19,14 @@ import {
   export class Wishlist extends CommonEntity {
 
     @ApiProperty({ type: () => User })
-    @ManyToOne(() => User, (user) => user.wishlists, { onDelete: "CASCADE" })
+    @ManyToOne(() => User, (user) => user.wishlists, { onDelete: "CASCADE", nullable: true })
     user: User;
+
+    @ApiProperty()
+    @Column({
+      nullable: true,
+    })
+    guest: string;
   
     @ApiProperty({ type: () => Product })
     @ManyToOne(() => Product, (product) => product.wishlists, {

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Cart } from '../common/entities/cart.entity';
@@ -9,7 +9,8 @@ import { UpdateCartDto } from './dto/update-cart.dto';
 import { FindAllQueryParams, FindOneQueryParams } from '../common/middlewares/api-features.dto';
 import { APIFeatures } from '../common/middlewares/api-features';
 import { LoggerService } from '../logger/logger.service';
-
+import { TokenPayload } from 'src/common/constants';
+import { DeleteCartDto } from './dto/delete-cart-dto';
 @Injectable()
 export class CartService {
   constructor(
@@ -22,7 +23,7 @@ export class CartService {
     private readonly logger: LoggerService,
   ) {}
 
-  async addToCart(userId: string, createCartDto: CreateCartDto): Promise<Cart> {
+  async addToCart(userId: string, createCartDto: CreateCartDto, guest: string): Promise<Cart> {
     try {
       this.logger.log(`Adding item to cart`);
       // TODO: remove handled by validator 
@@ -45,7 +46,7 @@ export class CartService {
 
       const existingItem = await this.cartRepository.findOne({
         where: {
-          user: { id: userId },
+          ...(userId ? { user: { id: userId } } : { guest: guest }),          
           ...(createCartDto.product ? { product: { id: createCartDto.product } } : {}),
           ...(createCartDto.variant ? { variant: { id: createCartDto.variant } } : {})
         },
@@ -61,7 +62,7 @@ export class CartService {
       }
 
       const newCartItem = this.cartRepository.create({
-        user: { id: userId },
+        ...(userId ? { user: { id: userId } } : { guest: guest }),
         quantity: createCartDto.quantity,
         ...(createCartDto.product ? { product: { id: createCartDto.product } } : {}),
         ...(createCartDto.variant ? { variant: { id: createCartDto.variant } } : {})
@@ -114,8 +115,14 @@ export class CartService {
     try {
       this.logger.log(`Updating cart item ${id}`);
       
-      const cartItem = await this.findOne(id, {filters:`user:=${userId}`});
-      
+        const cartItem = await this.findOne(id);
+
+        const isUserMatch = userId && cartItem.user?.id === userId;
+        const isGuestMatch = updateCartDto.guest && cartItem.guest === updateCartDto.guest;
+
+        if (!isUserMatch && !isGuestMatch) {
+          throw new BadRequestException('You are not authorized to update this cart item');
+        }      
       // if (updateCartDto.quantity) {
         if (updateCartDto.quantity > cartItem.quantity) {
           if (cartItem.product) {
@@ -152,26 +159,49 @@ export class CartService {
     }
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: string, user: TokenPayload, deleteCartDto: DeleteCartDto): Promise<void> {
     try {
+      const cart = await this.findOne(id);
+      const isGuestAuthorized =
+      deleteCartDto.guest && cart.guest === deleteCartDto.guest;
+    
+      if (user || isGuestAuthorized) {
       this.logger.log(`Removing cart item: ${id}`);
       
       const result = await this.cartRepository.delete(id);
       
       
       this.logger.log(`Cart item with ID ${id} removed successfully`);
+      } else {
+        throw new UnauthorizedException('You are not authorized to delete this cart.');
+      }
     } catch (error) {
       this.logger.error(`Failed to remove cart item: ${error.message}`, error.stack);
       throw error;
     }
   }
 
-  async clearCart(userId: string): Promise<void> {
+  async clearCart(userId: string,deleteCartDto : DeleteCartDto): Promise<void> {
     try {
-      this.logger.log(`Clearing cart for user: ${userId}`);
-      const carts = await this.findAll({filters:`user:=${userId}`, take: '0'});
+      this.logger.log(`Clearing cart for user: ${userId || deleteCartDto.guest}`);
+
+      let filters = '';
+      if (userId) {
+        filters = `user:=${userId}`;
+      } else if (deleteCartDto.guest) {
+        filters = `guest:=${deleteCartDto.guest}`;
+      } else {
+        throw new BadRequestException('You are not authorized to delete this cart.');
+      }
+
+      const carts = await this.findAll({ filters, take: '0' });
+      console.log(carts)
+      if(carts.pagination.totalItems === 0){
+        throw new BadRequestException('You are not authorized to delete this cart.');
+      }
+
       await this.cartRepository.remove(carts.data);
-      this.logger.log(`Cart cleared for user ${userId}, ${carts.data.count} items removed`);
+      this.logger.log(`Cart cleared for user ${userId || deleteCartDto.guest}, ${carts.data.count} items removed`);
     } catch (error) {
       this.logger.error(`Failed to clear cart: ${error.message}`, error.stack);
       throw error;

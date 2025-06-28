@@ -17,8 +17,14 @@ import { User } from "./user.entity";
 @Entity()
 export class Cart extends CommonEntity {
   @ApiProperty({ type: () => User })
-  @ManyToOne(() => User, (user) => user.carts, { onDelete: "CASCADE" })
+  @ManyToOne(() => User, (user) => user.carts, { onDelete: "CASCADE", nullable: true })
   user: User;
+
+  @ApiProperty()
+  @Column({
+    nullable: true,
+  })
+  guest: string;
 
   @ApiProperty({ description: 'Quantity of this item in the cart' })
   @Column({ default: 1 })

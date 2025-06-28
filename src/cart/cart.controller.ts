@@ -2,13 +2,14 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } f
 import { CartService } from './cart.service';
 import { CreateCartDto } from './dto/create-cart.dto';
 import { UpdateCartDto } from './dto/update-cart.dto';
-import { UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
+import { OptionalJwtAuthGuard, UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../common/middlewares/api-features.dto';
 import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 import { TokenPayload } from 'src/common/constants';
 import { RecommenderService } from 'src/recommender/recommender.service';
 import { Actions } from 'src/recommender/_edges';
-
+import { DeleteCartDto } from './dto/delete-cart-dto';
+import { v4 as uuidv4 } from 'uuid';
 @Controller('cart')
 export class CartController {
   constructor(
@@ -33,23 +34,27 @@ export class CartController {
   }
 
   @Post()
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(UserJwtAuthGuard, OptionalJwtAuthGuard)
   async create(
     @CurrentUser() user: TokenPayload,
     @Body() createCartDto: CreateCartDto) {
-    
-    this.recService.createProductWithAction({
-      action: Actions.TO_CART,
-      productId: createCartDto?.product ? createCartDto.product :  createCartDto?.variant,
-      isVariant: !!createCartDto?.variant,
-      userId: user.id
-    });
+    if(user)
+      {    
+        this.recService.createProductWithAction({
+          action: Actions.TO_CART,
+          productId: createCartDto?.product ? createCartDto.product :  createCartDto?.variant,
+          isVariant: !!createCartDto?.variant,
+          userId: user.id
+        });
+      }
 
-    return await this.cartService.addToCart(user.id,createCartDto);
-  }
+    const guest = user ? null : uuidv4();
+
+    return await this.cartService.addToCart(user?.id, createCartDto, guest);
+ }
 
   @Patch(':id')
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(OptionalJwtAuthGuard)
   update(
     @CurrentUser() user: TokenPayload,
     @Param('id') id: string, @Body() updateCartDto: UpdateCartDto) {
@@ -57,18 +62,22 @@ export class CartController {
   }
 
   @Delete('clear')
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(OptionalJwtAuthGuard)
   clearCart(
     @CurrentUser() user: TokenPayload,
+    @Body() deleteCartDto : DeleteCartDto
   ) {
-    return this.cartService.clearCart(user.id);
+    return this.cartService.clearCart(user?.id, deleteCartDto);
+
   }
 
   @Delete(':id')
-  @UseGuards(UserJwtAuthGuard)
-  async remove(@Param('id') id: string) {
-
-    return this.cartService.remove(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  async remove(
+    @CurrentUser() user: TokenPayload,
+    @Param('id') id: string,
+    @Body() deleteCartDto : DeleteCartDto
+  ) {
+    return this.cartService.remove(id, user, deleteCartDto);
   }
-
 }

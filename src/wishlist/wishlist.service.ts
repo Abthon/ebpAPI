@@ -1,14 +1,15 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Wishlist } from '../common/entities/wishlist.entity';
 import { CreateWishlistDto } from './dto/create-wishlist.dto';
-import { Product } from '../common/entities/product.entity';
-import { Variant } from '../common/entities/variant.entity';
 import { FindAllQueryParams, FindOneQueryParams } from '../common/middlewares/api-features.dto';
 import { APIFeatures } from '../common/middlewares/api-features';
 import { LoggerService } from '../logger/logger.service';
 import { CartService } from '../cart/cart.service';
+import { v4 as uuidv4 } from 'uuid';
+import { DeleteWishlistDto } from './dto/delete-wishlist-dto';
+import { MoveToCartDto } from './dto/move-to-cart.dto';
 
 @Injectable()
 export class WishlistService {
@@ -24,7 +25,7 @@ export class WishlistService {
 
       this.logger.log(`Adding either product ${createWishlistDto?.product}  or variant ${createWishlistDto?.variant} to wishlist for user ${user}`);
       const newWishlistItem = this.wishlistRepository.create({
-        user: { id: user },
+        ...(user ? { user: { id: user } } : { guest: uuidv4() }),
         ...(createWishlistDto.product ? { product: { id: createWishlistDto.product } } : {}),
         ...(createWishlistDto.variant ? { variant: { id: createWishlistDto.variant } } : {})
       });
@@ -69,13 +70,19 @@ export class WishlistService {
     }
   }
 
-  async remove(userId: string,id: string): Promise<void> {
+  async remove(userId: string,id: string , deleteWishlistDto: DeleteWishlistDto): Promise<void> {
     try {
-      
-      const result = await this.findOne(id,{filters:`user:=${userId}`})
-      await this.wishlistRepository.remove(result);
-      
-      this.logger.log(`Wishlist item with ID ${id} removed successfully`);
+      const result = await this.findOne(id)
+      const isGuestAuthorized =
+      deleteWishlistDto.guest && result.guest === deleteWishlistDto.guest;
+    
+      if (userId || isGuestAuthorized) {
+        await this.wishlistRepository.remove(result);
+        
+        this.logger.log(`Wishlist item with ID ${id} removed successfully`);
+      } else {
+        throw new UnauthorizedException('You are not authorized to delete this wishlist.');
+      }
     } catch (error) {
       this.logger.error(`Failed to remove wishlist item with ID ${id}`, error);
       throw error;
@@ -83,38 +90,61 @@ export class WishlistService {
   }
 
   // TODO: TO BE TESTED
-  async clearWishlist(userId: string): Promise<void> {
+  async clearWishlist(userId: string, deleteWishlistDto: DeleteWishlistDto): Promise<void> {
     try {
-      const result = await this.findAll({filters:`user:=${userId},`,take: '0'})
+
+      let filters = '';
+      if (userId) {
+        filters = `user:=${userId}`;
+      } else if (deleteWishlistDto.guest) {
+        filters = `guest:=${deleteWishlistDto.guest}`;
+      } else {
+        throw new BadRequestException('You are not authorized to delete this wishlist');
+      }
+      const result = await this.findAll({ filters, take: '0' });
       console.log({result}) 
+      if(result.pagination.totalItems === 0){
+        throw new BadRequestException('You are not authorized to delete this wishlist.');
+      }
+
       await this.wishlistRepository.remove(result.data);
-      this.logger.log(`Wishlist cleared for user ${userId}, ${result.pagination.totalItems} items removed`);
+      this.logger.log(`Wishlist cleared for user ${userId || deleteWishlistDto.guest}, ${result.pagination.totalItems} items removed`);
     } catch (error) {
-      this.logger.error(`Failed to clear wishlist for user ${userId}`, error);
+      this.logger.error(`Failed to clear wishlist for user ${userId || deleteWishlistDto.guest}`, error);
       throw error;
     }
   }
 
 
-  async moveToCart(userId: string, id: string, quantity: number = 1): Promise<void> {
+  async moveToCart(userId: string, id: string, moveToCartDto: MoveToCartDto): Promise<void> {
     try {
       const wishlistItem = await this.findOne(id, {
-        filters:`user:=${userId}`
-        ,fields: `product.*, variant.*,user.*`
+        fields: `product.*, variant.*,user.*`
       })
       console.log({wishlistItem})
+      const isUserMatch = userId && wishlistItem.user?.id === userId;
+      const isGuestMatch = moveToCartDto.guest && wishlistItem.guest === moveToCartDto.guest;
+
+      if (!isUserMatch && !isGuestMatch) {
+        throw new BadRequestException('You are not authorized to move this item to the cart');
+      }
+
+      const quantity = moveToCartDto.quantity;
+
       if (wishlistItem?.product) {
-        await this.cartService.addToCart(wishlistItem.user.id,
+        await this.cartService.addToCart(wishlistItem.user?.id,
           {
           product: wishlistItem.product.id,
           quantity
-        });
+        },
+        wishlistItem.guest);
       } else if (wishlistItem?.variant) {
-        await this.cartService.addToCart(wishlistItem.user.id,
+        await this.cartService.addToCart(wishlistItem.user?.id,
           {
           variant: wishlistItem.variant.id,
-          quantity
-        });
+         quantity
+        },
+        wishlistItem.guest);
       }
       
       this.logger.log(`Wishlist item with ID ${id} moved to cart successfully`);
