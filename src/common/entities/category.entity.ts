@@ -25,12 +25,15 @@ export class Category extends CommonEntity {
   @Column({ nullable: true })
   parentCategoryId: string;
 
+  @ApiProperty({ description: 'Whether the category is active' })
   @ManyToOne(() => Category, category => category.childCategories)
   parentCategory: Category;
 
+  @ApiProperty({ description: 'child or sub categories' })
   @OneToMany(() => Category, category => category.parentCategory)
   childCategories: Category[];
 
+    @ApiProperty({ description: 'Products under that category' })
   @OneToMany(() => Product, product => product.category)
   products: Product[];
 } 
