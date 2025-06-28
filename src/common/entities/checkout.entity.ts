@@ -65,9 +65,9 @@ export class Checkout extends CommonEntity {
   guest: string;
   
   @ApiProperty({ type: () => User })
-    @ManyToOne(() => User, { onDelete: 'CASCADE', nullable: true })
-    @JoinColumn({ name: 'user' })
-    user: User;
+  @ManyToOne(() => User, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'user' })
+  user: User;
 
   @ApiProperty({ 
     description: 'List of items in the checkout (each referencing a product)',
