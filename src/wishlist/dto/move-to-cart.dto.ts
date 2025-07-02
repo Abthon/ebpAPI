@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Min, IsUUID } from 'class-validator';
 
 export class MoveToCartDto {
   @ApiProperty({
@@ -7,7 +7,7 @@ export class MoveToCartDto {
     example: 'e7a94d15-91d7-4f41-bc99-f657cd42e4f2'
   })
   @IsOptional()
-  @IsString()
+  @IsUUID()
   guest?: string;
 
   @ApiProperty({ description: 'Quantity of this item in the wishlist', required: false })
