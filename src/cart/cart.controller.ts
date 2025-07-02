@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } f
 import { CartService } from './cart.service';
 import { CreateCartDto } from './dto/create-cart.dto';
 import { UpdateCartDto } from './dto/update-cart.dto';
-import { OptionalJwtAuthGuard, UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
+import { AdminJwtAuthGuard, OptionalJwtAuthGuard, UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../common/middlewares/api-features.dto';
 import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 import { TokenPayload } from 'src/common/constants';
@@ -19,13 +19,13 @@ export class CartController {
 
 
   @Get()
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(AdminJwtAuthGuard)
   findAll(@Query() queryParams: FindAllQueryParams) {
     return this.cartService.findAll(queryParams);
   }
 
   @Get(':id')
-  @UseGuards(UserJwtAuthGuard)
+  @UseGuards(AdminJwtAuthGuard)
   findOne(
     @Param('id') id: string,
     @Query() queryParams: FindOneQueryParams
@@ -34,7 +34,7 @@ export class CartController {
   }
 
   @Post()
-  @UseGuards(UserJwtAuthGuard, OptionalJwtAuthGuard)
+  @UseGuards(OptionalJwtAuthGuard)
   async create(
     @CurrentUser() user: TokenPayload,
     @Body() createCartDto: CreateCartDto) {

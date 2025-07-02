@@ -22,6 +22,7 @@ export class CheckoutController {
   }
 
   @ApiFindAllQueryParams()
+  @UseGuards(AdminJwtAuthGuard)
   @Get()
   async findAll(@Query() queryParams: FindAllQueryParams) {
     return this.checkoutService.findAll(queryParams);
@@ -29,6 +30,7 @@ export class CheckoutController {
 
   @ApiFindOneQueryParams()
   @Get(':id')
+  @UseGuards(AdminJwtAuthGuard)
   async findOne(
     @Param('id') id: string,
     @Query() queryParams: FindOneQueryParams
