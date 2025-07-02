@@ -9,15 +9,15 @@ services:
       file: ./compose.base.yml
       service: db
 
-  phpmyadmin:
-    extends:
-      file: ./compose.base.yml
-      service: phpmyadmin
+  # phpmyadmin:
+  #   extends:
+  #     file: ./compose.base.yml
+  #     service: phpmyadmin
       
-  neo4j:
-    extends:
-      file: ./compose.base.yml
-      service: neo4j
+  # neo4j:
+  #   extends:
+  #     file: ./compose.base.yml
+  #     service: neo4j
 
 volumes:
   dev_db_data:
