@@ -51,7 +51,7 @@ export class ShopOwnerGuard implements CanActivate {
       if (!shop || shop.user.id !== user.id) {
         throw new UnauthorizedException('You are not authorized to perform this action');
       }
-      if(shop.status !== ShopStatus.APPROVED) throw new UnauthorizedException(`Your shop status is ${ShopStatus.APPROVED}, contact an admin to make it ${ShopStatus.APPROVED} to continue creating products `)
+      if(shop.status !== ShopStatus.APPROVED) throw new UnauthorizedException(`Your shop status is ${shop.status}, contact an admin to make it ${ShopStatus.APPROVED} to continue creating products `)
 
       return true;
     }
