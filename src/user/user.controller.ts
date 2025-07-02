@@ -23,6 +23,48 @@ export class UserController {
     private readonly recService: RecommenderService,
   ) {}
   
+  @Get('guest/carts')
+  async findGuestCarts( @Query() queryParams: FindAllQueryParams) {
+    return this.cartService.findAllForGuest(queryParams);
+  }
+
+  @Get('guest/cart/:id')
+  async findOneGuestCart(
+    @Param('id') id: string,
+    @Query('guest') guest: string,
+    @Query() queryParams: FindOneQueryParams
+  ) {
+    return this.cartService.findOneForGuest(id, queryParams);
+  }
+
+  @Get('guest/wishlists')
+  async findGuestWishlists( @Query() queryParams: FindAllQueryParams) {
+    return this.wishlistService.findAllForGuest(queryParams);
+  }
+
+  @Get('guest/wishlists/:id')
+  async findOneGuestWishlist(
+    @Param('id') id: string,
+    @Query('guest') guest: string,
+    @Query() queryParams: FindOneQueryParams
+  ) {
+    return this.wishlistService.findOneForGuest(id, queryParams);
+  }
+
+  @Get('guest/checkouts')
+  async findGuestCheckout( @Query() queryParams: FindAllQueryParams) {
+    return this.checkoutService.findAllForGuest(queryParams);
+  }
+
+  @Get('guest/checkouts/:id')
+  async findOneGuestCheckout(
+    @Param('id') id: string,
+    @Query('guest') guest: string,
+    @Query() queryParams: FindOneQueryParams
+  ) {
+    return this.checkoutService.findOneForGuest(id, queryParams);
+  }
+
   @Get('me')
   @UseGuards(UserJwtAuthGuard)
   @ApiFindOneQueryParams()

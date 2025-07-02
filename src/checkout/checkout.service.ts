@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Checkout } from 'src/common/entities/checkout.entity';
@@ -27,6 +27,8 @@ export class CheckoutService {
   ){}
 
   async create(user: TokenPayload, createCheckoutDto: CreateCheckoutDto): Promise<Checkout> {
+    const guest = user ? null : createCheckoutDto.guest? createCheckoutDto.guest : uuidv4();
+
     try {
       const items: CheckoutItem[] = createCheckoutDto.items.map((itemDto: CheckoutItemDto) => {
         return this.checkoutItemRepository.create({
@@ -42,7 +44,7 @@ export class CheckoutService {
   
       const checkout = this.checkoutRepository.create({
         user: user ? user : null,
-        guest: user ? null : uuidv4(),
+        guest: user ? null : guest,
         ...createCheckoutDto,
         checkoutItem: savedCheckoutItem
       });
@@ -78,6 +80,56 @@ export class CheckoutService {
       throw error;
     }
   }
+
+  async findAllForGuest( queryParams?: FindAllQueryParams) {
+    try {
+      if (!queryParams.guest) {
+        throw new BadRequestException('guest is required');
+      }
+
+      const filters = queryParams?.filters ? queryParams.filters.split(',') : [];
+      const updatedFilters = filters
+        .filter(f => !f.startsWith('guest='))
+        .concat(`guest=${queryParams.guest}`);
+
+      
+      queryParams.filters = updatedFilters.join(',');
+
+      const result = await new APIFeatures(this.checkoutRepository, queryParams).getMany();
+
+      this.logger.log(`Cart items fetched for guest ${queryParams.guest}`);
+      return result;
+    } catch (error) {
+      this.logger.error('Failed to fetch guest cart items', error);
+      throw error;
+    }
+  }
+
+  async findOneForGuest(id: string, queryParams?: FindOneQueryParams) {
+    try {
+      if (!queryParams.guest) {
+
+        throw new BadRequestException('guest is required');
+      }
+
+      const filters = queryParams?.filters ? queryParams.filters.split(',') : [];
+      const updatedFilters = filters
+        .filter(f => !f.startsWith('guest='))
+        .concat(`guest=${queryParams.guest}`);
+      
+      queryParams.filters = updatedFilters.join(',');
+
+      const result = await new APIFeatures(this.checkoutRepository, queryParams).getOne(id);
+
+      this.logger.log(`Cart item ${id} fetched for guest ${queryParams.guest}`);
+
+      return result;
+    } catch (error) {
+      this.logger.error(`Failed to fetch cart item ${id} for guest ${queryParams.guest}`, error);
+      throw error;
+    }
+  }
+
 
   async statusUpdate(id: string, chekoutStatusUpdateDto: CheckoutStatusDto) {
     try {

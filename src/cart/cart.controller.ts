@@ -48,7 +48,7 @@ export class CartController {
         });
       }
 
-    const guest = user ? null : uuidv4();
+    const guest = user ? null : createCartDto.guest? createCartDto.guest : uuidv4();
 
     return await this.cartService.addToCart(user?.id, createCartDto, guest);
  }

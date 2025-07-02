@@ -5,6 +5,15 @@ import { CheckoutItemDto } from "./checkout-item.dto";
 import { Type } from "class-transformer";
 
 export class CreateCheckoutDto {
+
+    @ApiProperty({
+      description: 'The ID of the guest user (if no authenticated user)', required: false,
+      example: 'e7a94d15-91d7-4f41-bc99-f657cd42e4f2'
+    })
+    @IsOptional()
+    @IsUUID()
+    guest?: string;
+
     @ApiProperty({
       description: 'Full name of the customer placing the order',
       example: 'Tibebe Solomon'

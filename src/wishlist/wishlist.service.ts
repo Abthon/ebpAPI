@@ -22,10 +22,11 @@ export class WishlistService {
 
   async addToWishlist(user: string, createWishlistDto: CreateWishlistDto): Promise<Wishlist> {
     try {
+      const guest = user ? null : createWishlistDto.guest? createWishlistDto.guest : uuidv4();
 
       this.logger.log(`Adding either product ${createWishlistDto?.product}  or variant ${createWishlistDto?.variant} to wishlist for user ${user}`);
       const newWishlistItem = this.wishlistRepository.create({
-        ...(user ? { user: { id: user } } : { guest: uuidv4() }),
+        ...(user ? { user: { id: user } } : { guest: guest }),
         ...(createWishlistDto.product ? { product: { id: createWishlistDto.product } } : {}),
         ...(createWishlistDto.variant ? { variant: { id: createWishlistDto.variant } } : {})
       });
@@ -153,4 +154,53 @@ export class WishlistService {
       throw error;
     }
   }
+
+  async findAllForGuest(queryParams?: FindAllQueryParams) {
+    try {
+      if (!queryParams.guest) {
+        throw new BadRequestException('guest is required');
+      }
+
+      // Inject guest into filters
+      const filters = queryParams?.filters ? queryParams.filters.split(',') : [];
+      const updatedFilters = filters
+        .filter(f => !f.startsWith('guest='))
+        .concat(`guest=${queryParams.guest}`);
+      
+      queryParams.filters = updatedFilters.join(',');
+
+      const result = await new APIFeatures(this.wishlistRepository, queryParams).getMany();
+
+      this.logger.log(`Wishlist items fetched for guest ${queryParams.guest}`);
+      return result;
+    } catch (error) {
+      this.logger.error('Failed to fetch guest wishlist items', error);
+      throw error;
+    }
+  }
+
+  async findOneForGuest(id: string, queryParams?: FindOneQueryParams) {
+    try {
+      if (!queryParams.guest) {
+        throw new BadRequestException('guest is required');
+      }
+
+      // Enforce guest ownership
+      const filters = queryParams?.filters ? queryParams.filters.split(',') : [];
+      const updatedFilters = filters
+        .filter(f => !f.startsWith('guest='))
+        .concat(`guest=${queryParams.guest}`);
+      
+      queryParams.filters = updatedFilters.join(',');
+
+      const result = await new APIFeatures(this.wishlistRepository, queryParams).getOne(id);
+
+      this.logger.log(`Wishlist item ${id} fetched for guest ${queryParams.guest}`);
+      return result;
+    } catch (error) {
+      this.logger.error(`Failed to fetch wishlist item ${id} for guest ${queryParams.guest}`, error);
+      throw error;
+    }
+  }
+
 }

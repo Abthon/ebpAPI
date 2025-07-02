@@ -111,6 +111,55 @@ export class CartService {
     }
   }
 
+  async findAllForGuest(queryParams?: FindAllQueryParams) {
+    try {
+      if (!queryParams.guest) {
+        throw new BadRequestException('guest is required');
+      }
+
+      const filters = queryParams?.filters ? queryParams.filters.split(',') : [];
+      const updatedFilters = filters
+        .filter(f => !f.startsWith('guest='))
+        .concat(`guest=${queryParams.guest}`);
+
+      
+      queryParams.filters = updatedFilters.join(',');
+
+      const result = await new APIFeatures(this.cartRepository, queryParams).getMany();
+
+      this.logger.log(`Cart items fetched for guest ${queryParams.guest}`);
+      return result;
+    } catch (error) {
+      this.logger.error('Failed to fetch guest cart items', error);
+      throw error;
+    }
+  }
+
+    async findOneForGuest(id: string, queryParams?: FindOneQueryParams) {
+    try {
+      if (!queryParams.guest) {
+        throw new BadRequestException('guest is required');
+      }
+
+      const filters = queryParams?.filters ? queryParams.filters.split(',') : [];
+      const updatedFilters = filters
+        .filter(f => !f.startsWith('guest='))
+        .concat(`guest=${queryParams.guest}`);
+
+      
+      queryParams.filters = updatedFilters.join(',');
+
+      const result = await new APIFeatures(this.cartRepository, queryParams).getOne(id);
+
+      this.logger.log(`Cart item ${id} fetched for guest ${queryParams.guest}`);
+      return result;
+    } catch (error) {
+      this.logger.log(`Cart item ${id} fetched for guest ${queryParams.guest}`);
+
+      throw error;
+    }
+  }
+
   async update(userId: string, id: string, updateCartDto: UpdateCartDto): Promise<Cart> {
     try {
       this.logger.log(`Updating cart item ${id}`);
