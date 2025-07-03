@@ -164,7 +164,9 @@ export class CartService {
     try {
       this.logger.log(`Updating cart item ${id}`);
       
-        const cartItem = await this.findOne(id);
+        const cartItem = await this.findOne(id, {
+          fields: `user.*,guest, product, variant, quantity`,
+        });
 
         const isUserMatch = userId && cartItem.user?.id === userId;
         const isGuestMatch = updateCartDto.guest && cartItem.guest === updateCartDto.guest;
