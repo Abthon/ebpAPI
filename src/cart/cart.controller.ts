@@ -58,7 +58,7 @@ export class CartController {
   update(
     @CurrentUser() user: TokenPayload,
     @Param('id') id: string, @Body() updateCartDto: UpdateCartDto) {
-    return this.cartService.update(user.id,id, updateCartDto);
+    return this.cartService.update(user?.id,id, updateCartDto);
   }
 
   @Delete('clear')
