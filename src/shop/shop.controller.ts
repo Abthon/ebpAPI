@@ -45,7 +45,7 @@ export class ShopController {
   //? TODO: Allow for admin 
   @Patch(':id')
   @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({ field: 'user.id' })
+  @ShopOwnerCheckOptions({source:'params', field: 'id' })
   async update(
     @Param('id') id: string,
     @Body() updateShopDto: UpdateShopDto
