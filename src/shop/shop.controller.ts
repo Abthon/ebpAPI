@@ -72,7 +72,7 @@ export class ShopController {
 
   @Delete(':id')
   @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
-  @ShopOwnerCheckOptions({ field: 'user.id' })
+  @ShopOwnerCheckOptions({source:'params', field: 'id' })
   async remove(
     @CurrentUser() user: TokenPayload,
     @Param('id') id: string

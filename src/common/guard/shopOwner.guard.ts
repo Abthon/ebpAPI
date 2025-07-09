@@ -12,7 +12,7 @@ import { ShopStatus } from '../constants';
 @Injectable()
 export class ShopOwnerGuard implements CanActivate {
   
-  private readonly pathToUserId: string
+  private pathToUserId: string
 
   constructor(
     private readonly dataSource: DataSource,
@@ -64,7 +64,8 @@ export class ShopOwnerGuard implements CanActivate {
       if (!entityId) {
         throw new UnauthorizedException(`Missing product id in params`);
       }
-
+      console.log(this.pathToUserId)
+      this.pathToUserId = 'shop.user'
       const item = await repo.findOne({
         where: { id: entityId },
         relations: [this.pathToUserId]
