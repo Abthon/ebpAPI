@@ -11,6 +11,7 @@ import { CartService } from 'src/cart/cart.service';
 import { WishlistService } from 'src/wishlist/wishlist.service';
 import { CheckoutService } from 'src/checkout/checkout.service';
 import { RecommenderService } from 'src/recommender/recommender.service';
+import { ApprovalUserDto } from './dto/approval-user.dto';
 
 @Controller('user')
 export class UserController {
@@ -190,6 +191,17 @@ export class UserController {
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(id, updateUserDto);
   }
+
+  @Patch(':id/approval')
+    @UseGuards(AdminJwtAuthGuard)
+    async approval(
+      @Param('id') id: string,
+      @Body() approvalUserDto: ApprovalUserDto
+    ) {
+      const user = await this.userService.update(id, approvalUserDto);
+      return user
+    }
+  
 
   @Delete(':id')
   remove(@Param('id') id: string) {

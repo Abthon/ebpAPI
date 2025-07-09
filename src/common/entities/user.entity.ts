@@ -7,6 +7,7 @@ import { Shop } from './shop.entity';
 import { Cart } from './cart.entity';
 import { Wishlist } from './wishlist.entity';
 import { Checkout } from './checkout.entity';
+import { BaseStatus } from '../constants';
 
 @Entity()
 export class User extends CommonEntity {
@@ -44,6 +45,14 @@ export class User extends CommonEntity {
     @ApiProperty({ nullable: true })
     @Column({ nullable: true })
     refreshToken: string;
+
+    @ApiProperty({ enum: BaseStatus, default: BaseStatus.PENDING })
+    @Column({
+        type: "enum",
+        enum: BaseStatus,
+        default: BaseStatus.PENDING,
+    })
+    status: BaseStatus;
 
     @ApiProperty({ type: () => Shop })
     @OneToMany(() => Shop, (shop) => shop.user)

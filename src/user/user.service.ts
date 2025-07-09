@@ -64,8 +64,17 @@ export class UserService {
     return this.userRepo;
   }
 
-  update(id: string, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+  async update(id: string, updateUserDto: Partial<User>) {
+    try {
+      const shop = await this.findOne(id);
+      
+      Object.assign(shop, updateUserDto);
+      
+      return await this.userRepo.save(shop);
+    } catch (error) {
+      this.logger.error(`Failed to update user: ${error.message}`, error.stack);
+      throw error;
+    }
   }
 
   remove(id: string) {
