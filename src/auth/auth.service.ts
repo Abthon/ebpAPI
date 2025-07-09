@@ -306,7 +306,7 @@ export class AuthService {
     
       await repo.save(user);
 
-      return { user, accessToken, refreshToken };
+      return { accessToken, refreshToken, user };
 
     } catch (error) {
       this.logger.error(error);
@@ -371,7 +371,6 @@ export class AuthService {
       user.OTPExpires = OTPExpires;
   
       await repo.save(user);
-      console.log({user})
   
       this.emailService.sendOtpEmail({email, name:user.name , otp:OTP});
   
@@ -467,5 +466,45 @@ export class AuthService {
       throw error;
     }
   }
+
+  public _getServiceByKind(user: UserTypes) {
+    try {
+      switch (user) {
+        case UserTypes.USER:
+          return this.userService
+        case UserTypes.ADMIN:
+            return this.adminService
+        default:
+          throw new BadRequestException('Unknown kind of user: ' + user);
+      }
+    } catch (error) {
+      this.logger.error(error);
+      throw error;
+    }
+  }
+
+  async _allowAdminAccess(user: TokenPayload, userId: string, accessTo:Exclude<UserTypes, UserTypes.ADMIN>) {
+    try {
+      
+      let userToken: TokenPayload = null;
+      
+      if (user.type === UserTypes.ADMIN) {
+        const service = this._getServiceByKind(accessTo);
+          const { id, status  } = await service.findOne(userId );
+          userToken = {
+          id: id,
+          status: status,
+          type: accessTo,
+        }
+      }
+      else userToken = user;
+      
+      return userToken;
+    } catch (error) {
+      this.logger.error(`Error handling admin or driver or user token: ${error.message}`);
+      throw error;
+    }
+  }
+
 
   }
