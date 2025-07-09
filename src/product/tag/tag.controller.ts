@@ -2,19 +2,28 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } f
 import { TagService } from './tag.service';
 import { CreateTagDto } from '../_dto/create-tag.dto';
 import { UpdateTagDto } from '../_dto/update-tag.dto';
-import { UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
+import { AdminJwtAuthGuard, UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../../common/middlewares/api-features.dto';
 import { ApiOperation } from '@nestjs/swagger';
 import { ShopOwnerGuard } from '../../common/guard/shopOwner.guard';
 import { NonGetGuard } from 'src/common/guard/non-get.guard';
+import { DynamicGuards } from 'src/common/decorators/dynamic-guard.decorator';
 
 @Controller(':prodId/tags')
-@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
+@DynamicGuards(
+  NonGetGuard(AdminJwtAuthGuard),
+  NonGetGuard(UserJwtAuthGuard),
+  NonGetGuard(ShopOwnerGuard)
+)
 export class TagController {
   constructor(private readonly tagService: TagService) {}
 
   @Post()
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @DynamicGuards(
+   AdminJwtAuthGuard,
+   UserJwtAuthGuard,
+   ShopOwnerGuard
+  )
   @ApiOperation({ summary: 'Create a new tag' })
   create(@Body() createTagDto: CreateTagDto) {
     return this.tagService.create(createTagDto);

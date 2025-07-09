@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { VariantService } from './variant.service';
-import { OptionalJwtAuthGuard, UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
+import { AdminJwtAuthGuard, OptionalJwtAuthGuard, UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams } from '../../common/middlewares/api-features.dto';
 import { CreateVariantDto } from '../_dto/create-variant.dto';
 import { UpdateVariantDto } from '../_dto/update-variant.dto';
@@ -10,10 +10,15 @@ import { CurrentUser } from 'src/common/decorators/get-user-decorator';
 import { TokenPayload } from 'src/common/constants';
 import { NonGetGuard } from 'src/common/guard/non-get.guard';
 import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
+import { DynamicGuards } from 'src/common/decorators/dynamic-guard.decorator';
 
 
 @Controller(':prodId/variants')
-@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
+@DynamicGuards(
+  NonGetGuard(AdminJwtAuthGuard),
+  NonGetGuard(UserJwtAuthGuard),
+  NonGetGuard(ShopOwnerGuard)
+)
 export class VariantController {
   constructor(
     private readonly variantService: VariantService,

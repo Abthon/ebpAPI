@@ -4,26 +4,36 @@ import { CreateShopDto } from './dto/create-shop.dto';
 import { UpdateShopDto } from './dto/update-shop.dto';
 import { AdminJwtAuthGuard, UserJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/get-user-decorator';
-import { TokenPayload } from '../common/constants';
+import { TokenPayload, UserTypes } from '../common/constants';
 import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 import { ShopOwnerCheckOptions } from 'src/common/decorators/shop-owner-check-options.decorator';
 import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
 import { ApprovalShopDto } from './dto/approval-shop.dto';
 import { EmailService } from 'src/email/email.service';
+import { DynamicGuards } from 'src/common/decorators/dynamic-guard.decorator';
+import { AuthService } from 'src/auth/auth.service';
 
 @Controller('shops')
 export class ShopController {
   constructor(
+    private readonly authService: AuthService,
     private readonly shopService: ShopService,
-    private readonly emailService: EmailService
+    private readonly emailService: EmailService,
   ) {}
 
   @Post()
-  @UseGuards(UserJwtAuthGuard)
+  @DynamicGuards(
+    new AdminJwtAuthGuard(),
+    new UserJwtAuthGuard(),
+  )
   async create(
-    @CurrentUser() user: TokenPayload,
+    @CurrentUser() userToken: TokenPayload,
     @Body() createShopDto: CreateShopDto
   ) {
+
+  const userId = createShopDto.userId;
+  const user = await this.authService._allowAdminAccess(userToken, userId, UserTypes.USER);
+
     return this.shopService.create(user, createShopDto);
   }
 
@@ -42,9 +52,12 @@ export class ShopController {
     return this.shopService.findOne(id, queryParams);
   }
 
-  //? TODO: Allow for admin 
   @Patch(':id')
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @DynamicGuards(
+   AdminJwtAuthGuard,
+   UserJwtAuthGuard,
+   ShopOwnerGuard
+  )
   @ShopOwnerCheckOptions({source:'params', field: 'id' })
   async update(
     @Param('id') id: string,
@@ -71,7 +84,11 @@ export class ShopController {
   }
 
   @Delete(':id')
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @DynamicGuards(
+   AdminJwtAuthGuard,
+   UserJwtAuthGuard,
+   ShopOwnerGuard
+  )  
   @ShopOwnerCheckOptions({source:'params', field: 'id' })
   async remove(
     @CurrentUser() user: TokenPayload,

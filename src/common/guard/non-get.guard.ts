@@ -20,7 +20,6 @@ export function NonGetGuard(BaseGuard: Type<CanActivate>): Type<CanActivate> {
       }
 
       const guard = this.moduleRef.get(BaseGuard, { strict: false });
-      console.log({guard})
       const result = await guard.canActivate(context);
 
       if (result instanceof Observable) {

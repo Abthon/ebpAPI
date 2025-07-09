@@ -7,9 +7,14 @@ import { FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/a
 import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
 import { ShopOwnerCheckOptions } from 'src/common/decorators/shop-owner-check-options.decorator';
 import { NonGetGuard } from 'src/common/guard/non-get.guard';
+import { DynamicGuards } from 'src/common/decorators/dynamic-guard.decorator';
 
 @Controller(':prodId/inventory')
-@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
+@DynamicGuards(
+  NonGetGuard(AdminJwtAuthGuard),
+  NonGetGuard(UserJwtAuthGuard),
+  NonGetGuard(ShopOwnerGuard)
+)
 export class InventoryController {
   constructor(private readonly inventoryService: InventoryService) {}
 

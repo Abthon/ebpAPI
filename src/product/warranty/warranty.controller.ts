@@ -8,9 +8,14 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ShopOwnerGuard } from '../../common/guard/shopOwner.guard';
 import { ShopOwnerCheckOptions } from '../../common/decorators/shop-owner-check-options.decorator';
 import { NonGetGuard } from 'src/common/guard/non-get.guard';
+import { DynamicGuards } from 'src/common/decorators/dynamic-guard.decorator';
 
 @Controller(':prodId/warranties')
-@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
+@DynamicGuards(
+  NonGetGuard(AdminJwtAuthGuard),
+  NonGetGuard(UserJwtAuthGuard),
+  NonGetGuard(ShopOwnerGuard)
+)
 @ApiBearerAuth()
 export class WarrantyController {
   constructor(private readonly warrantyService: WarrantyService) {}

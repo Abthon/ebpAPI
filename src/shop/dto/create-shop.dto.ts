@@ -77,6 +77,14 @@ export class CreateShopDto {
   @IsNotEmpty()
   @IsString()
   city?: string;
+
+  @ApiProperty({
+    description: 'If an amdin, send a userId to create a shop for a user',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsNotEmpty()
+  @IsString()
+  userId?: string
   
   user: string
 

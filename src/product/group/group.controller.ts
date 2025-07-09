@@ -2,14 +2,19 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } f
 import { GroupService } from './group.service';
 import { CreateGroupDto } from '../_dto/create-group.dto';
 import { UpdateGroupDto } from '../_dto/update-group.dto';
-import { UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
+import { AdminJwtAuthGuard, UserJwtAuthGuard } from '../../common/guard/jwt-auth.guard';
 import { FindAllQueryParams, FindOneQueryParams, ApiFindAllQueryParams, ApiFindOneQueryParams } from '../../common/middlewares/api-features.dto';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { NonGetGuard } from 'src/common/guard/non-get.guard';
 import { ShopOwnerGuard } from 'src/common/guard/shopOwner.guard';
+import { DynamicGuards } from 'src/common/decorators/dynamic-guard.decorator';
 
 @Controller(':prodId/groups')
-@UseGuards(NonGetGuard(UserJwtAuthGuard),NonGetGuard(ShopOwnerGuard))
+@DynamicGuards(
+  NonGetGuard(AdminJwtAuthGuard),
+  NonGetGuard(UserJwtAuthGuard),
+  NonGetGuard(ShopOwnerGuard)
+)
 export class GroupController {
   constructor(private readonly groupService: GroupService) {}
 

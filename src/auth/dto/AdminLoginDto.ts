@@ -7,7 +7,7 @@ export class AdminLoginDto {
 
   @ApiProperty({
     description: 'email',
-    example: 'tibesolomon7@gmail.com',
+    example: 'admin@ebp.com',
   })
   @IsEmail()
   @IsNotEmpty()
@@ -15,7 +15,7 @@ export class AdminLoginDto {
 
   @ApiProperty({
     description: 'password',
-    example: 'SecurePassword123',
+    example: 'EBP12345678',
   })      
   @IsNotEmpty()
   @MinLength(8, { message: 'Password must be at least 8 characters long' })

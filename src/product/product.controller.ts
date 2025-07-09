@@ -14,6 +14,7 @@ import { FeatureProductDto } from './_dto/isFeatured-product.dto';
 import { RecommenderService } from 'src/recommender/recommender.service';
 import { Actions } from 'src/recommender/_edges';
 import { CurrentUser } from 'src/common/decorators/get-user-decorator';
+import { DynamicGuards } from 'src/common/decorators/dynamic-guard.decorator';
 
 @Controller('products')
 export class ProductController {
@@ -23,7 +24,11 @@ export class ProductController {
   ) {}
 
   @Post()
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @DynamicGuards(
+   AdminJwtAuthGuard,
+   UserJwtAuthGuard,
+   ShopOwnerGuard
+  )
   @ShopOwnerCheckOptions({source:'body', field:CreateProductDto.SHOP_FIELD})
   @UseInterceptors(
     new MoveFolderInterceptor({
@@ -55,7 +60,6 @@ export class ProductController {
   ) {
 
     if (user?.id) {
-      console.log("user id", user.id);
       this.recService.createProductWithAction({
         action: Actions.TO_VIEW,
         productId: id,
@@ -67,7 +71,11 @@ export class ProductController {
   }
 
   @Patch(':id')
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @DynamicGuards(
+   AdminJwtAuthGuard,
+   UserJwtAuthGuard,
+   ShopOwnerGuard
+  )
   @ShopOwnerCheckOptions({
     lookupFrom: {
       entity: 'product',
@@ -122,7 +130,11 @@ export class ProductController {
 
 
   @Delete(':id')
-  @UseGuards(UserJwtAuthGuard, ShopOwnerGuard)
+  @DynamicGuards(
+   AdminJwtAuthGuard,
+   UserJwtAuthGuard,
+   ShopOwnerGuard
+  )
   @ShopOwnerCheckOptions({
     lookupFrom: {
       entity: 'product',
