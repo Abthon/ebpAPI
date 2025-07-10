@@ -25,8 +25,8 @@ export class ProductController {
 
   @Post()
   @DynamicGuards(
-   AdminJwtAuthGuard,
-   UserJwtAuthGuard,
+   new AdminJwtAuthGuard(),
+   new UserJwtAuthGuard(),
    ShopOwnerGuard
   )
   @ShopOwnerCheckOptions({source:'body', field:CreateProductDto.SHOP_FIELD})
@@ -72,8 +72,8 @@ export class ProductController {
 
   @Patch(':id')
   @DynamicGuards(
-   AdminJwtAuthGuard,
-   UserJwtAuthGuard,
+   new AdminJwtAuthGuard(),
+   new UserJwtAuthGuard(),
    ShopOwnerGuard
   )
   @ShopOwnerCheckOptions({
@@ -131,8 +131,8 @@ export class ProductController {
 
   @Delete(':id')
   @DynamicGuards(
-   AdminJwtAuthGuard,
-   UserJwtAuthGuard,
+   new AdminJwtAuthGuard(),
+   new UserJwtAuthGuard(),
    ShopOwnerGuard
   )
   @ShopOwnerCheckOptions({

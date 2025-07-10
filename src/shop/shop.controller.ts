@@ -54,8 +54,8 @@ export class ShopController {
 
   @Patch(':id')
   @DynamicGuards(
-   AdminJwtAuthGuard,
-   UserJwtAuthGuard,
+   new AdminJwtAuthGuard(),
+   new UserJwtAuthGuard(),
    ShopOwnerGuard
   )
   @ShopOwnerCheckOptions({source:'params', field: 'id' })
@@ -85,8 +85,8 @@ export class ShopController {
 
   @Delete(':id')
   @DynamicGuards(
-   AdminJwtAuthGuard,
-   UserJwtAuthGuard,
+   new AdminJwtAuthGuard(),
+   new UserJwtAuthGuard(),
    ShopOwnerGuard
   )  
   @ShopOwnerCheckOptions({source:'params', field: 'id' })

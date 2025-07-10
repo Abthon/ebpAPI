@@ -20,8 +20,8 @@ export class TagController {
 
   @Post()
   @DynamicGuards(
-   AdminJwtAuthGuard,
-   UserJwtAuthGuard,
+   new AdminJwtAuthGuard(),
+   new UserJwtAuthGuard(),
    ShopOwnerGuard
   )
   @ApiOperation({ summary: 'Create a new tag' })
