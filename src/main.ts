@@ -21,6 +21,7 @@ import { HttpExceptionFilter } from './common/exception-filters/http.exception-f
 import { TypeOrmExceptionFilter } from './common/exception-filters/typeorm-exception.filter';
 import { Neo4jExceptionFilter } from './common/exception-filters/neo4j-exception.filter';
 
+import cors from 'cors';
 import 'reflect-metadata';
 
 async function bootstrap() {
@@ -38,8 +39,8 @@ async function bootstrap() {
   }))
 
   // serve images as static assets
-  app.use('/static',expose('uploads'))
-  app.use('/public',expose('public'))
+  app.use('/static', cors(),expose('uploads'))
+  app.use('/public', cors(),expose('public'))
 
   // Interceptors
   app.useGlobalInterceptors(new ResponseInterceptor());
