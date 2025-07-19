@@ -8,6 +8,8 @@ import { APIFeatures } from "src/common/middlewares/api-features";
 import { FindAllQueryParams, FindOneQueryParams } from "src/common/middlewares/api-features.dto";
 import { LoggerService } from "src/logger/logger.service";
 import { Repository } from "typeorm";
+import { UserTypes } from 'src/common/constants';
+
 
 @Injectable()
 export class FileDraftService {
@@ -29,7 +31,8 @@ export class FileDraftService {
           const fileDraft = this.fileDraftRepository.create({
             image: '',
             uploadUuid: folderUuid,
-            user,
+            user: user.type == UserTypes.USER ? user : null,
+            admin: user.type == UserTypes.ADMIN ? user : null,
           });
 
           const savedDraft = await this.fileDraftRepository.save(fileDraft);

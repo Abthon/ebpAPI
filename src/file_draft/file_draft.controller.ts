@@ -1,4 +1,6 @@
 import {
+  BadRequestException,
+  Body,
   Controller,
   Delete,
   Get,
@@ -11,27 +13,43 @@ import {
   UseInterceptors
 } from "@nestjs/common";
 import { v4 as uuidv4 } from 'uuid';
-import { UserJwtAuthGuard } from "src/common/guard/jwt-auth.guard";
+import { AdminJwtAuthGuard, UserJwtAuthGuard } from "src/common/guard/jwt-auth.guard";
 import {
   ApiFindAllQueryParams,
   ApiFindOneQueryParams,
   FindAllQueryParams,
   FindOneQueryParams
 } from "src/common/middlewares/api-features.dto";
-import { FILE_UPLOAD_KEY, Tmp_Files_Dir, TokenPayload, ValidFolders } from "src/common/constants";
+import { FILE_UPLOAD_KEY, Tmp_Files_Dir, TokenPayload, UserTypes, ValidFolders } from "src/common/constants";
 import { CurrentUser } from "src/common/decorators/get-user-decorator";
 import { FileDraftService } from "./file_draft.service";
 import { fileUpload } from 'src/common/utils/fileupload';
 import { DeleteExistingFilesInterceptor, DeleteExistingFolderInterceptor } from "src/common/interceptors/delete-file.interceptor";
-import { ApiConsumes } from "@nestjs/swagger";
+import { ApiConsumes, ApiProperty } from "@nestjs/swagger";
 import { ValidatedFolder } from "src/common/decorators/valid-folder.decorator";
+import { DynamicGuards } from "src/common/decorators/dynamic-guard.decorator";
+import { IsNotEmpty, IsUUID, IsOptional } from "class-validator";
+
+
+// export class bodyDTO {
+//   @ApiProperty({
+//     description: 'user UUID',
+//     example: '123e4567-e89b-12d3-a456-426614174000'
+//   })
+//   @IsOptional()
+//   @IsUUID()
+//   user?: string;
+// }
 
 @Controller('file-draft')
 export class FileDraftController {
   constructor(private readonly fileDraftService: FileDraftService) {}
 
   @Post('/:folder')
-  @UseGuards(new UserJwtAuthGuard)
+  @DynamicGuards(
+    new UserJwtAuthGuard(),
+    new AdminJwtAuthGuard(),
+  )
   // TODO: Not detected in swagger
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(
@@ -45,15 +63,37 @@ export class FileDraftController {
     @CurrentUser() user: TokenPayload,
     @UploadedFiles() files: Express.Multer.File[],
     @ValidatedFolder() _: ValidFolders,
+    // @Body() body: bodyDTO,
     @Req() req: Request
   ) {
     const folderUuid = req['__uploadUuid'];
+
+  // let effectiveUser: TokenPayload = tokenPayload;
+  // console.log({effectiveUser})
+  // console.log({body})
+  // // If admin, optionally allow overriding user
+  // if (tokenPayload.type === UserTypes.ADMIN && body?.user) {
+  //   try {
+  //     // user might be a JSON string in multipart/form-data
+  //     const effectiveUser = (body.user);
+  //     // console.log({parsedUser})
+  //     // You may want to validate or transform it further here
+  //     // effectiveUser = { ...parsedUser };
+  //   } catch (err) {
+  //     throw new BadRequestException('Invalid user format. Must be JSON string.');
+  //   }
+  // }
+
         
+    // return await this.fileDraftService.create(effectiveUser, files, folderUuid);
     return await this.fileDraftService.create(user, files, folderUuid);
   }
 
   @Post(':folder/:uploadId')
-  @UseGuards(new UserJwtAuthGuard)
+  @DynamicGuards(
+    new UserJwtAuthGuard(),
+    new AdminJwtAuthGuard(),
+  )
   @UseInterceptors(
     fileUpload( FILE_UPLOAD_KEY, {
       baseDir: Tmp_Files_Dir,
@@ -83,7 +123,10 @@ export class FileDraftController {
   }
   
   @Delete(':folder/:uploadId/:id')
-  @UseGuards(UserJwtAuthGuard)
+  @DynamicGuards(
+    new UserJwtAuthGuard(),
+    new AdminJwtAuthGuard(),
+  )
   @UseInterceptors(      
     new DeleteExistingFilesInterceptor({
       baseDir: Tmp_Files_Dir,
@@ -100,7 +143,10 @@ export class FileDraftController {
   }
 
   @Delete(':folder/:uploadId')
-  @UseGuards(UserJwtAuthGuard)
+  @DynamicGuards(
+    new UserJwtAuthGuard(),
+    new AdminJwtAuthGuard(),
+  )
   @UseInterceptors(
     new DeleteExistingFolderInterceptor({
       baseDir: Tmp_Files_Dir,
