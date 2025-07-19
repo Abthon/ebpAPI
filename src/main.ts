@@ -4,7 +4,7 @@ import {static as expose} from 'express'
 
 import { AppModule } from './app.module';
 import { NestFactory, Reflector } from '@nestjs/core';
-import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
+import { ClassSerializerInterceptor, ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 
 import { SwaggerDocs } from './docs/SwaggerDocs';
@@ -23,11 +23,18 @@ import { Neo4jExceptionFilter } from './common/exception-filters/neo4j-exception
 
 import cors from 'cors';
 import 'reflect-metadata';
+import { VERSION } from './common/constants';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  app.setGlobalPrefix(`/api/v1`);
+  app.setGlobalPrefix(`/api`);
+
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: VERSION.ONE
+  });
+
 
   app.use(cookieParser())
 
