@@ -33,7 +33,7 @@ export class Category extends CommonEntity {
   @OneToMany(() => Category, category => category.parentCategory)
   childCategories: Category[];
 
-    @ApiProperty({ description: 'Products under that category' })
+  @ApiProperty({ description: 'Products under that category' })
   @OneToMany(() => Product, product => product.category)
   products: Product[];
 } 

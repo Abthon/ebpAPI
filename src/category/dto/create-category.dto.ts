@@ -20,13 +20,13 @@ export class CreateCategoryDto {
   description?: string;
 
   @ApiProperty({
-    description: 'Category image URL',
-    example: 'electronics.jpg',
+    description: 'Upload UUID for draft images',
+    example: 'd9213024-95fd-4d7e-ac30-1eac74c737e9',
     required: false
   })
   @IsOptional()
   @IsString()
-  image?: string;
+  uploadUuid?: string;
 
   @ApiProperty({
     description: 'Whether the category is active',

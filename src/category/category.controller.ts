@@ -1,9 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors } from '@nestjs/common';
 import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { AdminJwtAuthGuard } from '../common/guard/jwt-auth.guard';
 import { ApiFindAllQueryParams, ApiFindOneQueryParams, FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
+import { MoveFolderInterceptor } from 'src/common/interceptors/move-file.interceptor';
+import { Final_Files_Dir, Tmp_Files_Dir, ValidFolders } from 'src/common/constants';
 
 @Controller('categories')
 export class CategoryController {
@@ -11,6 +13,14 @@ export class CategoryController {
 
   @Post()
   @UseGuards(AdminJwtAuthGuard)
+  @UseInterceptors(
+      new MoveFolderInterceptor({
+        fromBaseDir: Tmp_Files_Dir,
+        toBaseDir: Final_Files_Dir,
+        subDir: ValidFolders.CATEGORY,
+        subSubDir: (req) => req.body?.uploadUuid,
+      })
+    )   
   async create(@Body() createCategoryDto: CreateCategoryDto) {
     return this.categoryService.create(createCategoryDto);
   }

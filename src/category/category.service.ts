@@ -7,12 +7,19 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 import { LoggerService } from '../logger/logger.service';
 import { FindAllQueryParams, FindOneQueryParams } from 'src/common/middlewares/api-features.dto';
 import { APIFeatures } from 'src/common/middlewares/api-features';
+import { FileDraft } from 'src/common/entities/file_draft.entity';
+import { ValidFolders } from 'src/common/constants';
+
+import * as fs from 'fs';
+import * as path from 'path';
 
 @Injectable()
 export class CategoryService {
   constructor(
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
+    @InjectRepository(FileDraft) 
+    private  fileDraftRepository: Repository<FileDraft>,
     private readonly logger: LoggerService
   ) {}
 
@@ -22,9 +29,42 @@ export class CategoryService {
       if (createCategoryDto.parentCategoryId) {
         await this.findOne(createCategoryDto.parentCategoryId);
       }
-      
+      let draftFiles:any = null
+    
+      if(createCategoryDto.uploadUuid){
+
+        draftFiles = await this.fileDraftRepository.find({
+        where: { uploadUuid: createCategoryDto.uploadUuid },
+        });
+        if (!draftFiles.length)   throw new NotFoundException('No uploaded draft images found.');
+      }
+
       const category = this.categoryRepository.create(createCategoryDto);
+      const savedCategory = await this.categoryRepository.save(category);
+
+      // savedCategory.uploadUuid = createCategoryDto.uploadUuid;
+      if (!createCategoryDto?.uploadUuid) return savedCategory;
+
+      savedCategory.image = draftFiles?.length ? draftFiles[0].image : null;
+      
+      for (const draft of draftFiles) {
+
+
+        const ext = path.extname(draft.image);
+        const finalPath = `/app/uploads/${ValidFolders.CATEGORY}/${savedCategory.id}/${savedCategory.id}${ext}`;
+        const tmpFilePath = `/app/uploads/${ValidFolders.CATEGORY}/${createCategoryDto.uploadUuid}/${draft.id}${ext}`;
+  
+        savedCategory.image = `${savedCategory.id}/${savedCategory.id}${ext}`;
+        await this.categoryRepository.save(savedCategory);
+        // productPicture.push(savedPicture);
+      
+        fs.mkdirSync(path.dirname(finalPath), { recursive: true });
+        fs.renameSync(tmpFilePath, finalPath);
+  
+      }
+
       return await this.categoryRepository.save(category);
+      
     } catch (error) {
       this.logger.error(`Failed to create category: ${error.message}`, error.stack);
       throw error;
