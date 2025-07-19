@@ -73,6 +73,6 @@ export class Checkout extends CommonEntity {
     description: 'List of items in the checkout (each referencing a product)',
     type: () => CheckoutItem
   })
-    @OneToMany(() => CheckoutItem, (CheckoutItem) => CheckoutItem.checkout, { cascade: true, eager: true })
-    checkoutItem: CheckoutItem[];
+  @OneToMany(() => CheckoutItem, (CheckoutItem) => CheckoutItem.checkout, { cascade: true, eager: true })
+  checkoutItem: CheckoutItem[];
 }

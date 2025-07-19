@@ -28,6 +28,13 @@ export class CheckoutController {
     return this.checkoutService.findAll(queryParams);
   }
 
+  @ApiFindAllQueryParams()
+  @UseGuards(AdminJwtAuthGuard)
+  @Get('/items')
+  async findAllItems(@Query() queryParams: FindAllQueryParams) {
+    return this.checkoutService.findAllItems(queryParams);
+  }
+
   @ApiFindOneQueryParams()
   @Get(':id')
   @UseGuards(AdminJwtAuthGuard)

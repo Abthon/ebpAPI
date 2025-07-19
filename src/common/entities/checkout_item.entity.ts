@@ -50,7 +50,8 @@ export class CheckoutItem extends CommonEntity {
     })
     @ManyToOne(() => Variant, (Variant) => Variant.checkoutItem, {
         onDelete: "CASCADE",
-        nullable: true
+        nullable: true,
+        eager: true
       })
     @JoinColumn({})
     variant: Variant;

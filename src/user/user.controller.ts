@@ -57,6 +57,11 @@ export class UserController {
     return this.checkoutService.findAllForGuest(queryParams);
   }
 
+  @Get('guest/checkouts/items')
+  async findGuestCheckoutItems( @Query() queryParams: FindAllQueryParams) {
+    return this.checkoutService.findAllItemsForGuest(queryParams);
+  }
+
   @Get('guest/checkouts/:id')
   async findOneGuestCheckout(
     @Param('id') id: string,
@@ -147,6 +152,16 @@ export class UserController {
     @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
   ) {
     return this.checkoutService.findAll(queryParams);
+  }
+
+  @ApiFindAllQueryParams()
+  @Get('me/checkouts/items')
+  @UseGuards(UserJwtAuthGuard)
+  async findMyCheckoutItems(
+    @CurrentUser() _: TokenPayload,
+    @AuthEnforcedQueryParams(FindAllQueryParams) queryParams,
+  ) {
+    return this.checkoutService.findAllItems(queryParams);
   }
 
   @ApiFindOneQueryParams()

@@ -68,6 +68,15 @@ export class CheckoutService {
     }
   }
 
+  async findAllItems(queryParams?: FindAllQueryParams) {
+    try {
+      return await new APIFeatures(this.checkoutItemRepository, queryParams).getMany();
+    } catch (error) {
+      this.logger.error(`Failed to find checkouts: ${error.message}`);
+      throw error;
+    }
+  }
+
   async findOne(id: string, queryParams?: FindOneQueryParams): Promise<Checkout> {
     try {
       const checkout = await new APIFeatures(this.checkoutRepository, queryParams).getOne(id);
@@ -96,6 +105,30 @@ export class CheckoutService {
       queryParams.filters = updatedFilters.join(',');
 
       const result = await new APIFeatures(this.checkoutRepository, queryParams).getMany();
+
+      this.logger.log(`Cart items fetched for guest ${queryParams.guest}`);
+      return result;
+    } catch (error) {
+      this.logger.error('Failed to fetch guest cart items', error);
+      throw error;
+    }
+  }
+
+  async findAllItemsForGuest( queryParams?: FindAllQueryParams) {
+    try {
+      if (!queryParams.guest) {
+        throw new BadRequestException('guest is required');
+      }
+
+      const filters = queryParams?.filters ? queryParams.filters.split(',') : [];
+      const updatedFilters = filters
+        .filter(f => !f.startsWith('guest='))
+        .concat(`guest=${queryParams.guest}`);
+
+      
+      queryParams.filters = updatedFilters.join(',');
+
+      const result = await new APIFeatures(this.checkoutItemRepository, queryParams).getMany();
 
       this.logger.log(`Cart items fetched for guest ${queryParams.guest}`);
       return result;

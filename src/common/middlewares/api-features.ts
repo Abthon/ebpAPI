@@ -1,4 +1,4 @@
-import { getMetadataArgsStorage } from 'typeorm';
+import { getMetadataArgsStorage, SelectQueryBuilder } from 'typeorm';
 import {  BadRequestException } from '@nestjs/common';
 import { FindAllQueryParams, FindOneQueryParams } from './api-features.dto';
 
@@ -178,15 +178,41 @@ export class APIFeatures {
     }
     return this;
   }
-  // TODO: might use this to pass through eager relations 
-  applyEagerRelations<T>(query, entityClass: new () => T, alias: string) {
+  // Done
+  applyEagerRelations<T>(
+    query: SelectQueryBuilder<T>,
+    entityClass: Function,
+    alias: string,
+    visited = new Set<string>()
+  ): SelectQueryBuilder<T> {
     const metadata = getMetadataArgsStorage();
+
     const relations = metadata.relations.filter(
       (r) => r.target === entityClass && r.options?.eager
     );
 
-    for (const rel of relations) {
-      query.leftJoinAndSelect(`${alias}.${rel.propertyName}`, rel.propertyName);
+    for (const relation of relations) {
+      const joinPath = `${alias}.${relation.propertyName}`;
+      const joinAlias = `${alias}_${relation.propertyName}`;
+
+      if (visited.has(joinPath)) continue;
+      visited.add(joinPath);
+
+      query = query.leftJoinAndSelect(joinPath, joinAlias);
+
+      // Recursively apply eager relations to the related entity
+      const relatedEntityClass =
+        typeof relation.type === 'function' ? relation.type : relation.type;
+
+      // Skip primitives or plain types
+      if (typeof relatedEntityClass === 'function') {
+        const hasNestedEager = metadata.relations.some(
+          (r) => r.target === relatedEntityClass && r.options?.eager
+        );
+        if (hasNestedEager) {
+          query = this.applyEagerRelations(query, relatedEntityClass, joinAlias, visited);
+        }
+      }
     }
 
     return query;
@@ -219,6 +245,11 @@ export class APIFeatures {
     // if (useCache) this.query.cache('cache_getMany', 60000); // Cache for 60 seconds
 
     // this.query = this.applyEagerRelations(this.query, Checkout, 'checkout');
+    // Apply recursive eager relations
+    if (this.target && this.tableName) {
+      this.query = this.applyEagerRelations(this.query, this.target, this.tableName);
+    }
+
 
     const data = await this.query.getMany()
     const totalItems = await this.query.getCount()
