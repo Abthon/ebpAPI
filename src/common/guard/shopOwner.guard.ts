@@ -7,7 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { DataSource } from 'typeorm';
 import { SHOP_OWNER_CHECK_OPTIONS, ShopOwnerCheckOptionsType } from 'src/common/decorators/shop-owner-check-options.decorator';
-import { ShopStatus } from '../constants';
+import { ShopStatus, UserTypes } from '../constants';
 
 @Injectable()
 export class ShopOwnerGuard implements CanActivate {
@@ -26,7 +26,7 @@ export class ShopOwnerGuard implements CanActivate {
     if (!user) throw new UnauthorizedException('User not found');
 
     // Admin bypass
-    if (user.type === 'ADMIN') return true;
+    if (user.type === UserTypes.ADMIN) return true;
 
     const options = this.reflector.get<ShopOwnerCheckOptionsType>(
       SHOP_OWNER_CHECK_OPTIONS,
